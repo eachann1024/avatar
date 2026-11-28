@@ -1,6 +1,6 @@
 ---
 name: avatar
-description: Generate deterministic, zero-auth avatar image URLs from avatar.cooool.top across two styles (Muse 3D humans & pets and Notion Hand-Drawn layered SVG) with studio lighting, pastel backdrops, and circle/squircle/square frames. Use when creating avatars for users, docs, Notion workspaces, AI agents, bots, or team profiles.
+description: Generate deterministic, zero-auth avatar image URLs from avatar.cooool.top across two styles (Muse humans & pets and Notion layered SVG) with studio lighting, pastel backdrops, and circle/squircle/square frames. Use when creating avatars for users, docs, Notion workspaces, AI agents, bots, or team profiles.
 ---
 
 # Avatar (`avatar.cooool.top`)
@@ -12,16 +12,16 @@ Open-source, permanently free, zero-auth avatar service with 2 curated styles:
 
 ## Direct URL Formulas
 
-### Muse 3D (PNG)
+### Muse (PNG)
 ```text
-https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle
+https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=circle
 ```
 
 Pass any deterministic `seed` string (e.g. username or role) plus optional filters (`kind=human|pet`, `glasses=none|glasses|sunglasses`, `headwear=any|none|cap|beanie|beret|headband|headscarf|turban`, `beard=none|beard`, `skin=light|medium|deep`), or pass an exact catalog ID from `https://avatar.cooool.top/v1/catalog.json`.
 
-### Notion Hand-Drawn (SVG)
+### Notion (SVG)
 ```text
-https://avatar.cooool.top/v1/a.svg?style=notion&hair=short-quiff&eyes=v01&brows=v01&nose=v01&glasses=round&beard=none&mouth=smile-warm&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=squircle
+https://avatar.cooool.top/v1/a.svg?style=notion&hair=short-quiff&eyes=v05&brows=v09&nose=v06&glasses=round&beard=none&mouth=smile-gentle&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=circle
 ```
 
 Or pass a deterministic seed only:
@@ -33,7 +33,7 @@ https://avatar.cooool.top/v1/a.svg?style=notion&seed=alice&bg=mint&frame=circle
 
 - `light`: `softbox` (default) | `rim` | `warm` | `porcelain`
 - `bg`: `porcelain` | `periwinkle` | `peach` | `butter` | `mint` | `sky` | `lavender` | `blush` | `coral` | `sage` | `transparent` | 6-digit hex `RRGGBB`
-- `frame`: `circle` | `squircle` (default) | `rounded` (square corners)
+- `frame`: `circle` (default) | `squircle` | `rounded` (square corners)
 - `size`: `32`–`512` (default `512`)
 
 ## Machine Discovery & MCP

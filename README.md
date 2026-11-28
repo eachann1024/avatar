@@ -1,14 +1,14 @@
 # Avatar (`avatar.cooool.top`)
 
-开源、永久免费、零鉴权的棚拍头像拼装台与边缘直链 API：支持 **Muse 3D**（110 款，含 80 人物与 30 萌宠）与 **Notion 手绘**（实时分层 CC0 矢量拼装）。
+开源、永久免费、零鉴权的棚拍头像拼装台与边缘直链 API：支持 **Muse**（110 款，含 80 人物与 30 萌宠）与 **Notion**（实时分层 CC0 矢量拼装）。
 
 在线拼装台：**https://avatar.cooool.top**
 
 ## 快速接入
 
 - **直链 URL**
-  - Muse 3D：`https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle`
-  - Notion 手绘：`https://avatar.cooool.top/v1/a.svg?style=notion&hair=short-quiff&eyes=v01&brows=v01&nose=v01&glasses=round&beard=none&mouth=smile-warm&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=squircle`
+  - Muse：`https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=circle`
+  - Notion：`https://avatar.cooool.top/v1/a.svg?style=notion&hair=short-quiff&eyes=v05&brows=v09&nose=v06&glasses=round&beard=none&mouth=smile-gentle&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=circle`
 - **llms.txt**：`https://avatar.cooool.top/llms.txt`
 - **Agent Skill**：`npx skills add eachann1024/avatar`
 - **MCP（Streamable HTTP，免鉴权）**：`https://avatar.cooool.top/mcp`
@@ -22,10 +22,10 @@
 | `seed` | 任意字符或具体角色 ID | 相同 seed 恒定复现同一头像 |
 | `light` | `softbox` / `rim` / `warm` / `porcelain` | 四种棚拍光效 |
 | `bg` | 10 种内置背景色、`transparent` 或 6 位十六进制色值 | 棚拍渐变背景或透明底 |
-| `frame` | `circle` / `squircle` / `rounded` | 圆形、超椭圆、方角画框 |
+| `frame` | `circle` / `squircle` / `rounded` | 圆形（默认）、超椭圆、方角画框 |
 | `size` | `32`–`512`（默认 `512`） | 输出尺寸（像素） |
 
-Notion 手绘模式另支持逐项拼装：`hair`、`eyes`、`brows`、`nose`、`glasses`、`beard`、`mouth`、`clothes`、`skin`（`paper` / `duotone` / `mst-1`–`mst-10`），完整清单见 [`/llms.txt`](https://avatar.cooool.top/llms.txt)。
+Notion 模式另支持逐项拼装：`hair`、`eyes`、`brows`、`nose`、`glasses`、`beard`、`mouth`、`clothes`、`skin`（`paper` / `duotone` / `mst-1`–`mst-10`），完整清单见 [`/llms.txt`](https://avatar.cooool.top/llms.txt)。
 
 ## 隐私与自托管
 
