@@ -45,113 +45,375 @@ const state = {
 
 let copyTimer = null;
 
-// Kinetic Base-inspired edge spectrum & dot-wave canvas
+// Kinetic Base-inspired edge spectrum & dot-wave canvas (plays once on initial load, then rests silently)
 const bgCanvas = document.getElementById('bg-canvas');
-const mouse = { x: -999, y: -999 };
-let waves = [{ x: 420, y: 310, t: performance.now() }];
+const WAVE_DURATION = 1500;
+let waves = [];
 let rafId = null;
-let bgIdle = false;
+let bgAnimating = false;
+let hasPlayedIntroWave = false;
+let bgMetrics = null;
 
-function triggerWave(fx, fy) {
-  if (!bgCanvas) return;
-  waves.push({ x: bgCanvas.clientWidth * fx, y: bgCanvas.clientHeight * fy, t: performance.now() });
-  if (waves.length > 3) waves.shift();
-  if (bgIdle) startBg();
+const reducedMotionQuery =
+  typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+function isReducedMotion() {
+  return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
 }
 
-function startBg() {
-  if (!bgCanvas) return;
+function syncCanvasSize() {
+  if (!bgCanvas) return null;
   const ctx = bgCanvas.getContext('2d');
-  if (!ctx) return;
-  cancelAnimationFrame(rafId);
-
+  if (!ctx) return null;
   const W = bgCanvas.clientWidth || 1440;
   const H = bgCanvas.clientHeight || 920;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  bgCanvas.width = W * dpr;
-  bgCanvas.height = H * dpr;
+  if (!bgMetrics || bgMetrics.W !== W || bgMetrics.H !== H || bgMetrics.dpr !== dpr) {
+    bgCanvas.width = W * dpr;
+    bgCanvas.height = H * dpr;
+    bgMetrics = { ctx, W, H, dpr };
+  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return bgMetrics;
+}
 
-  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawBgFrame(now) {
+  const metrics = syncCanvasSize();
+  if (!metrics) return;
+  const { ctx, W, H } = metrics;
+  const reduced = isReducedMotion();
   const palette = ['#0000FF', '#A7E66B', '#EBBA00', '#CD99FD'];
   const edge = Math.max(76, W * 0.11);
-  bgIdle = false;
 
-  const draw = (now) => {
-    ctx.clearRect(0, 0, W, H);
-    const sec = now * 0.001;
-    const cols = Math.max(16, Math.round(W / 30));
-    const colW = W / cols;
+  ctx.clearRect(0, 0, W, H);
 
-    for (let i = 0; i < cols; i++) {
-      const cx = i * colW + colW * 0.5;
-      const nx = Math.abs((cx - W * 0.5) / (W * 0.5));
-      if (nx < 0.8) continue;
-      const fade = Math.min(1, (nx - 0.8) / 0.2);
-      const h1 = 68 + 48 * Math.sin(sec * 0.9 + i * 0.7);
-      const h2 = 54 + 40 * Math.cos(sec * 0.7 + i * 1.1);
-      ctx.globalAlpha = 0.15 * fade;
-      ctx.fillStyle = palette[i % palette.length];
-      ctx.beginPath();
-      ctx.roundRect(cx - 4, 84, 8, h1, 4);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.roundRect(cx - 4, H - 28 - h2, 8, h2, 4);
-      ctx.fill();
-    }
+  if (reduced) {
+    waves = [];
+  } else {
+    waves = waves.filter((w) => now - w.t < WAVE_DURATION);
+  }
 
-    const live = [];
-    for (let w = 0; w < waves.length; w++) if (now - waves[w].t < 1500) live.push(waves[w]);
-    waves = live;
+  const isActive = waves.length > 0;
+  // Complete one smooth 2*PI cycle across WAVE_DURATION so resting at sec=0 has zero visual jump
+  const progress = isActive ? Math.min(1, Math.max(0, (now - waves[0].t) / WAVE_DURATION)) : 0;
+  const sec = progress * Math.PI * 2;
+  const cols = Math.max(16, Math.round(W / 30));
+  const colW = W / cols;
 
-    const step = 16;
-    for (let y = 84; y < H - 32; y += step) {
-      const fy = Math.min(1, Math.min((y - 72) / 80, (H - 24 - y) / 160));
-      if (fy <= 0) continue;
-      for (let x = 16; x < W - 8; x += step) {
-        const d = Math.min(x, W - x);
-        if (d > edge && live.length === 0) continue;
-        const base = d < edge ? (1 - d / edge) * fy : 0;
+  for (let i = 0; i < cols; i++) {
+    const cx = i * colW + colW * 0.5;
+    const nx = Math.abs((cx - W * 0.5) / (W * 0.5));
+    if (nx < 0.8) continue;
+    const fade = Math.min(1, (nx - 0.8) / 0.2);
+    const h1 = 68 + 48 * Math.sin(sec + i * 0.7);
+    const h2 = 54 + 40 * Math.cos(sec + i * 1.1);
+    ctx.globalAlpha = 0.15 * fade;
+    ctx.fillStyle = palette[i % palette.length];
+    ctx.beginPath();
+    ctx.roundRect(cx - 4, 84, 8, h1, 4);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(cx - 4, H - 28 - h2, 8, h2, 4);
+    ctx.fill();
+  }
 
-        let dx = 0;
-        let dy = 0;
-        const mdx = x - mouse.x;
-        const mdy = y - mouse.y;
-        const mdist = Math.hypot(mdx, mdy);
-        if (mdist > 0.5 && mdist < 140) {
-          const push = (1 - mdist / 140) * 7;
-          dx = (mdx / mdist) * push;
-          dy = (mdy / mdist) * push;
+  const step = 16;
+  for (let y = 84; y < H - 32; y += step) {
+    const fy = Math.min(1, Math.min((y - 72) / 80, (H - 24 - y) / 160));
+    if (fy <= 0) continue;
+    for (let x = 16; x < W - 8; x += step) {
+      const d = Math.min(x, W - x);
+      if (d > edge && !isActive) continue;
+      const base = d < edge ? (1 - d / edge) * fy : 0;
+
+      let amt = 0;
+      for (let w = 0; w < waves.length; w++) {
+        const age = (now - waves[w].t) / 1400;
+        if (age >= 1) continue;
+        const delta = age * 980 - Math.hypot(x - waves[w].x, y - waves[w].y);
+        if (delta > -42 && delta < 140) {
+          const bell = delta < 0 ? 1 + delta / 42 : 1 - delta / 140;
+          amt = Math.max(amt, bell * (1 - age) * fy);
         }
-
-        let amt = 0;
-        for (let w = 0; w < live.length; w++) {
-          const age = (now - live[w].t) / 1400;
-          const delta = age * 980 - Math.hypot(x - live[w].x, y - live[w].y);
-          if (delta > -42 && delta < 140) {
-            const bell = delta < 0 ? 1 + delta / 42 : 1 - delta / 140;
-            amt = Math.max(amt, bell * (1 - age) * fy);
-          }
-        }
-        const alpha = Math.max(base * 0.42, amt * 0.62);
-        if (alpha <= 0.02) continue;
-        ctx.beginPath();
-        ctx.arc(x + dx, y + dy, 0.9 + amt * 1.35, 0, Math.PI * 2);
-        if (amt > 0.08) {
-          ctx.fillStyle = ACCENT;
-          ctx.globalAlpha = Math.min(0.82, amt * 0.82);
-        } else {
-          ctx.fillStyle = '#A0A0A0';
-          ctx.globalAlpha = alpha;
-        }
-        ctx.fill();
       }
+      const alpha = Math.max(base * 0.42, amt * 0.62);
+      if (alpha <= 0.02) continue;
+      ctx.beginPath();
+      ctx.arc(x, y, 0.9 + amt * 1.35, 0, Math.PI * 2);
+      if (amt > 0.08) {
+        ctx.fillStyle = ACCENT;
+        ctx.globalAlpha = Math.min(0.82, amt * 0.82);
+      } else {
+        ctx.fillStyle = '#A0A0A0';
+        ctx.globalAlpha = alpha;
+      }
+      ctx.fill();
     }
-    ctx.globalAlpha = 1;
-    if (!reduced) rafId = requestAnimationFrame(draw);
-    else bgIdle = true;
-  };
-  rafId = requestAnimationFrame(draw);
+  }
+  ctx.globalAlpha = 1;
+
+  if (isActive && !reduced) {
+    bgAnimating = true;
+    rafId = requestAnimationFrame(drawBgFrame);
+  } else {
+    bgAnimating = false;
+    rafId = null;
+  }
+}
+
+function playOpeningWaveOnce() {
+  if (hasPlayedIntroWave) return;
+  hasPlayedIntroWave = true;
+  if (!bgCanvas || isReducedMotion()) {
+    drawBgFrame(performance.now());
+    return;
+  }
+  const canvasRect = bgCanvas.getBoundingClientRect();
+  const heroEl = document.getElementById('hero-stage');
+  const heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
+  const x =
+    heroRect && heroRect.width > 0
+      ? heroRect.left - canvasRect.left + heroRect.width * 0.5
+      : (bgCanvas.clientWidth || 1440) * 0.35;
+  const y =
+    heroRect && heroRect.height > 0
+      ? heroRect.top - canvasRect.top + heroRect.height * 0.5
+      : (bgCanvas.clientHeight || 920) * 0.32;
+  waves = [{ x, y, t: performance.now() }];
+  cancelAnimationFrame(rafId);
+  bgAnimating = true;
+  rafId = requestAnimationFrame(drawBgFrame);
+}
+
+function handleBgResize() {
+  if (!bgCanvas) return;
+  if (bgAnimating) {
+    syncCanvasSize();
+  } else {
+    drawBgFrame(performance.now());
+  }
+}
+
+if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+  reducedMotionQuery.addEventListener('change', () => {
+    if (isReducedMotion() && bgAnimating) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      bgAnimating = false;
+      waves = [];
+      drawBgFrame(performance.now());
+    }
+  });
+}
+
+// Priority image & Notion SVG preload manager (visible-first, strong decoded cache, zero starvation)
+const PRELOAD_CONCURRENCY = 6;
+const MAX_DECODED_CACHE = 72;
+const PRELOAD_TIMEOUT_MS = 8000;
+const RETRY_COOLDOWN_MS = 15000;
+const decodedImageCache = new Map();
+const fetchedUrls = new Set();
+const inflightPreloads = new Map();
+const failedPreloadAt = new Map();
+let lastRasterStyle = 'muse';
+let preloadState = { visibleUrls: [], backgroundUrls: [] };
+let preloadStarted = false;
+let activePreloadWorkers = 0;
+let notionWarmed = false;
+
+function touchDecodedCache(src, img) {
+  if (decodedImageCache.has(src)) {
+    decodedImageCache.delete(src);
+  }
+  decodedImageCache.set(src, img);
+  while (decodedImageCache.size > MAX_DECODED_CACHE) {
+    const oldestKey = decodedImageCache.keys().next().value;
+    decodedImageCache.delete(oldestKey);
+  }
+}
+
+function canRetryFailed(src, forceRetry = false) {
+  const failedAt = failedPreloadAt.get(src);
+  if (failedAt === undefined) return true;
+  if (forceRetry) return true;
+  return Date.now() - failedAt >= RETRY_COOLDOWN_MS;
+}
+
+function preloadImage(src, options = {}) {
+  const { priority = 'background', forceRetry = false } = options;
+  if (!src) return Promise.resolve(null);
+  const cached = decodedImageCache.get(src);
+  if (cached) {
+    touchDecodedCache(src, cached);
+    return Promise.resolve(cached);
+  }
+  if (priority !== 'visible' && fetchedUrls.has(src)) {
+    return Promise.resolve(true);
+  }
+  const pending = inflightPreloads.get(src);
+  if (pending) return pending;
+  if (!canRetryFailed(src, forceRetry)) return Promise.resolve(null);
+
+  const task = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      img.src = '';
+      finish(false);
+    }, PRELOAD_TIMEOUT_MS);
+
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      if (!ok || img.naturalWidth <= 0) {
+        failedPreloadAt.set(src, Date.now());
+        inflightPreloads.delete(src);
+        resolve(null);
+        return;
+      }
+      failedPreloadAt.delete(src);
+      fetchedUrls.add(src);
+      const shouldKeepDecoded = priority === 'visible' || decodedImageCache.size < MAX_DECODED_CACHE;
+      const commit = () => {
+        if (shouldKeepDecoded) {
+          touchDecodedCache(src, img);
+        }
+        inflightPreloads.delete(src);
+        resolve(shouldKeepDecoded ? img : true);
+      };
+      if (shouldKeepDecoded && typeof img.decode === 'function') {
+        Promise.race([
+          img.decode().catch(() => {}),
+          new Promise((r) => setTimeout(r, 2000)),
+        ]).then(commit, commit);
+      } else {
+        commit();
+      }
+    };
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = src;
+    if (img.complete) {
+      finish(img.naturalWidth > 0);
+    }
+  });
+
+  inflightPreloads.set(src, task);
+  return task;
+}
+
+function isVisiblePending(url) {
+  return !decodedImageCache.has(url) && !inflightPreloads.has(url) && canRetryFailed(url, false);
+}
+
+function isBgPending(url) {
+  return !fetchedUrls.has(url) && !decodedImageCache.has(url) && !inflightPreloads.has(url) && canRetryFailed(url, false);
+}
+
+async function preloadWorkerLoop() {
+  activePreloadWorkers++;
+  try {
+    while (true) {
+      let nextVisible = null;
+      for (const url of preloadState.visibleUrls) {
+        if (isVisiblePending(url)) {
+          nextVisible = url;
+          break;
+        }
+      }
+      if (nextVisible) {
+        await preloadImage(nextVisible, { priority: 'visible' });
+        continue;
+      }
+
+      // Pause background requests briefly while current visible tab/page images are still downloading
+      const pendingVisible = [];
+      for (const url of preloadState.visibleUrls) {
+        const p = inflightPreloads.get(url);
+        if (p) pendingVisible.push(p);
+      }
+      if (pendingVisible.length > 0) {
+        await Promise.race([
+          Promise.race(pendingVisible),
+          new Promise((r) => setTimeout(r, 1500)),
+        ]);
+        continue;
+      }
+
+      let nextBg = null;
+      for (const url of preloadState.backgroundUrls) {
+        if (isBgPending(url)) {
+          nextBg = url;
+          break;
+        }
+      }
+      if (!nextBg) break;
+      await preloadImage(nextBg, { priority: 'background' });
+    }
+  } finally {
+    activePreloadWorkers--;
+  }
+}
+
+function runPreloadWorkers() {
+  if (!preloadStarted) return;
+  while (activePreloadWorkers < PRELOAD_CONCURRENCY) {
+    const hasWork =
+      preloadState.visibleUrls.some(isVisiblePending) ||
+      preloadState.backgroundUrls.some(isBgPending);
+    if (!hasWork) break;
+    preloadWorkerLoop();
+  }
+}
+
+function ensurePreloadStarted() {
+  if (!preloadStarted) {
+    preloadStarted = true;
+    warmNotionResources();
+  }
+  runPreloadWorkers();
+}
+
+window.addEventListener('online', () => {
+  if (failedPreloadAt.size > 0) {
+    failedPreloadAt.clear();
+    runPreloadWorkers();
+  }
+});
+
+function waitForInitialVisibleImages() {
+  const imgs = Array.from(document.querySelectorAll('#hero-stage img, #controls-stack .thumb-grid img'));
+  const imgPromises = imgs.map(
+    (img) =>
+      new Promise((resolve) => {
+        const done = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().then(resolve, resolve);
+          } else {
+            resolve();
+          }
+        };
+        if (img.complete) {
+          done();
+          return;
+        }
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      })
+  );
+  const timeout = new Promise((resolve) => setTimeout(resolve, 1800));
+  Promise.race([Promise.all(imgPromises), timeout]).then(() => {
+    const schedule =
+      typeof requestIdleCallback === 'function'
+        ? (fn) => requestIdleCallback(fn, { timeout: 250 })
+        : (fn) => setTimeout(fn, 0);
+    schedule(ensurePreloadStarted);
+  });
 }
 
 function makeStageBg(bd, light) {
@@ -187,7 +449,10 @@ function applyFilter(pool, fid) {
   });
 }
 
-function buildNotionSvgMarkup(backdrop, size, isMain) {
+let notionMarkupCacheKey = '';
+let notionMarkupCacheInner = '';
+
+function getNotionInnerMarkup(backdrop) {
   const basePaper = state.nSkin === 'duotone' ? mixHex('#FFFFFF', backdrop.d, 0.22) : '#FFFFFF';
   const paperColor = state.lighting === 'warm' ? mixHex(basePaper, '#FFF4E0', 0.14) : basePaper;
   const mstObj = N_SKINS.find((k) => k.id === state.nSkin);
@@ -196,14 +461,24 @@ function buildNotionSvgMarkup(backdrop, size, isMain) {
   const darkSkin = lum(skinColor) < 0.25;
   const featureInk = darkSkin ? '#F3EAE0' : inkColor;
 
-  const filter =
-    state.lighting === 'rim'
-      ? 'drop-shadow(0 14px 20px rgba(0, 0, 120, 0.20)) contrast(1.05)'
-      : state.lighting === 'warm'
-      ? 'drop-shadow(0 14px 20px rgba(120, 62, 20, 0.16)) sepia(0.08)'
-      : state.lighting === 'porcelain'
-      ? 'drop-shadow(0 12px 18px rgba(24, 24, 24, 0.10))'
-      : 'drop-shadow(0 14px 20px rgba(24, 24, 24, 0.14))';
+  const key = [
+    state.nHair,
+    state.nGlasses,
+    state.nBeard,
+    state.nMouth,
+    state.nClothes,
+    state.nEyes,
+    state.nBrows,
+    state.nNose,
+    skinColor,
+    paperColor,
+    inkColor,
+    featureInk,
+  ].join('|');
+
+  if (key === notionMarkupCacheKey && notionMarkupCacheInner) {
+    return notionMarkupCacheInner;
+  }
 
   const layer = (comp, variantId, isInnerFace, isEyewear) => {
     if (!variantId || variantId === 'none') return '';
@@ -228,11 +503,8 @@ function buildNotionSvgMarkup(backdrop, size, isMain) {
       .join('');
   };
 
-  const cls = isMain ? ' class="hero-portrait"' : '';
-  const a11y = isMain ? 'role="img" aria-label="Notion 手绘头像"' : 'aria-hidden="true"';
-
-  return (
-    `<svg${cls} viewBox="0 0 1744 1744" width="${size}" height="${size}" ${a11y} style="position:relative;width:100%;height:100%;display:block;filter:${filter};">` +
+  notionMarkupCacheKey = key;
+  notionMarkupCacheInner =
     `<g transform="translate(0 174.4) translate(872 872) scale(1.28) translate(-872 -872)">` +
     `<g transform="translate(532 491)">${layer('head', 'variant01', false, false)}</g>` +
     `<g transform="translate(151 1029)">${layer('clothes', state.nClothes, false, false)}</g>` +
@@ -243,8 +515,113 @@ function buildNotionSvgMarkup(backdrop, size, isMain) {
     `<g transform="translate(805 733)">${layer('eyes', state.nEyes, true, false)}</g>` +
     `<g transform="translate(610 681)">${layer('glasses', state.nGlasses, false, true)}</g>` +
     `<g transform="translate(775 657)">${layer('eyebrows', state.nBrows, true, false)}</g>` +
-    `</g></svg>`
+    `</g>`;
+  return notionMarkupCacheInner;
+}
+
+function buildNotionSvgMarkup(backdrop, size, isMain) {
+  const filter =
+    state.lighting === 'rim'
+      ? 'drop-shadow(0 14px 20px rgba(0, 0, 120, 0.20)) contrast(1.05)'
+      : state.lighting === 'warm'
+      ? 'drop-shadow(0 14px 20px rgba(120, 62, 20, 0.16)) sepia(0.08)'
+      : state.lighting === 'porcelain'
+      ? 'drop-shadow(0 12px 18px rgba(24, 24, 24, 0.10))'
+      : 'drop-shadow(0 14px 20px rgba(24, 24, 24, 0.14))';
+
+  const cls = isMain ? ' class="hero-portrait"' : '';
+  const a11y = isMain ? 'role="img" aria-label="Notion 手绘头像"' : 'aria-hidden="true"';
+
+  return (
+    `<svg${cls} viewBox="0 0 1744 1744" width="${size}" height="${size}" ${a11y} style="position:relative;width:100%;height:100%;display:block;filter:${filter};">` +
+    getNotionInnerMarkup(backdrop) +
+    `</svg>`
   );
+}
+
+function warmNotionResources() {
+  if (notionWarmed) return;
+  notionWarmed = true;
+  const activeBackdrop = BACKDROPS.find((b) => b.id === state.bg) || BACKDROPS[1];
+  getNotionInnerMarkup(activeBackdrop);
+}
+
+function getRasterView(styleName, filterId, pageIndex, subjectId) {
+  const stylePool = styleName === 'studio' ? RASTER_CATALOG.studio : RASTER_CATALOG.muse;
+  const filters = [
+    { id: 'all', label: '全部' },
+    { id: 'human', label: '人物' },
+    ...(styleName === 'muse' ? [{ id: 'pet', label: '萌宠' }] : []),
+    { id: 'glasses', label: '眼镜' },
+    { id: 'sunglasses', label: '墨镜' },
+    { id: 'headwear', label: '头饰' },
+    { id: 'beard', label: '胡须' },
+  ];
+  const effFilter = filters.some((f) => f.id === filterId) ? filterId : 'all';
+  const filteredPool = applyFilter(stylePool, effFilter);
+  const safePool = filteredPool.length ? filteredPool : stylePool;
+  const totalPages = Math.max(1, Math.ceil(safePool.length / PAGE_SIZE));
+  const page = Math.min(pageIndex, totalPages - 1);
+  const pagedItems = safePool.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const activeItem =
+    safePool.find((x) => x.id === subjectId) ||
+    stylePool.find((x) => x.id === subjectId) ||
+    safePool[0];
+  return { stylePool, filters, effFilter, filteredPool, safePool, totalPages, page, pagedItems, activeItem };
+}
+
+function updatePreloadTargets(view) {
+  if (state.style === 'muse' || state.style === 'studio') {
+    lastRasterStyle = state.style;
+  }
+  const activeRasterStyle = state.style === 'notion' ? lastRasterStyle : state.style;
+  const otherRasterStyle = activeRasterStyle === 'muse' ? 'studio' : 'muse';
+
+  const visibleUrls = [];
+  const seenVisible = new Set();
+  const pushVisible = (src) => {
+    if (src && !seenVisible.has(src)) {
+      seenVisible.add(src);
+      visibleUrls.push(src);
+    }
+  };
+
+  if (state.style !== 'notion') {
+    pushVisible(view.activeItem?.src);
+    for (const item of view.pagedItems) pushVisible(item.src);
+  }
+
+  const backgroundUrls = [];
+  const seenAll = new Set(seenVisible);
+  const pushBg = (src) => {
+    if (src && !seenAll.has(src)) {
+      seenAll.add(src);
+      backgroundUrls.push(src);
+    }
+  };
+
+  // Tier 1a: remaining pages of active tab ordered by proximity (next/prev pages first)
+  if (state.style === 'notion') {
+    for (const item of RASTER_CATALOG[activeRasterStyle]) pushBg(item.src);
+  } else {
+    const pageOrder = [];
+    for (let offset = 1; offset < view.totalPages; offset++) {
+      if (view.page + offset < view.totalPages) pageOrder.push(view.page + offset);
+      if (view.page - offset >= 0) pageOrder.push(view.page - offset);
+    }
+    for (const p of pageOrder) {
+      const slice = view.safePool.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE);
+      for (const item of slice) pushBg(item.src);
+    }
+    // Tier 1b: any remaining items of current style tab when filtered
+    for (const item of view.stylePool) pushBg(item.src);
+  }
+
+  // Tier 2: all items of the other raster style tab
+  for (const item of RASTER_CATALOG[otherRasterStyle]) pushBg(item.src);
+
+  preloadState = { visibleUrls, backgroundUrls };
+  runPreloadWorkers();
 }
 
 function getCurrentUrl(activeItem) {
@@ -296,23 +673,9 @@ function render() {
       ? 'drop-shadow(0 16px 24px rgba(120, 62, 20, 0.18)) sepia(0.08) saturate(1.08)'
       : 'drop-shadow(0 18px 26px rgba(24, 24, 24, 0.15))';
 
-  const stylePool = isMuse ? RASTER_CATALOG.muse : RASTER_CATALOG.studio;
-  const filters = [
-    { id: 'all', label: '全部' },
-    { id: 'human', label: '人物' },
-    ...(isMuse ? [{ id: 'pet', label: '萌宠' }] : []),
-    { id: 'glasses', label: '眼镜' },
-    { id: 'sunglasses', label: '墨镜' },
-    { id: 'headwear', label: '头饰' },
-    { id: 'beard', label: '胡须' },
-  ];
-  const effFilter = filters.some((f) => f.id === state.filter) ? state.filter : 'all';
-  const filteredPool = applyFilter(stylePool, effFilter);
-  const safePool = filteredPool.length ? filteredPool : stylePool;
-  const totalPages = Math.max(1, Math.ceil(safePool.length / PAGE_SIZE));
-  const page = Math.min(state.page, totalPages - 1);
-  const pagedItems = safePool.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  const activeItem = safePool.find((x) => x.id === state.subject) || stylePool.find((x) => x.id === state.subject) || safePool[0];
+  const rasterStyle = isNotion ? lastRasterStyle : state.style;
+  const view = getRasterView(rasterStyle, state.filter, state.page, state.subject);
+  const { stylePool, filters, effFilter, filteredPool, safePool, totalPages, page, pagedItems, activeItem } = view;
 
   // Update preview boxes (320px, 48px, 28px)
   const heroStage = document.getElementById('hero-stage');
@@ -330,11 +693,34 @@ function render() {
         `<div class="rim-layer" aria-hidden="true" style="background:${rimOverlay};"></div>` +
         buildNotionSvgMarkup(activeBackdrop, size, isMain);
     } else {
-      const cls = isMain ? ' class="hero-portrait"' : '';
-      const alt = isMain ? activeItem.name.replace(/"/g, '&quot;') : '';
-      container.innerHTML =
-        `<div class="rim-layer" aria-hidden="true" style="background:${rimOverlay};"></div>` +
-        `<img${cls} src="${activeItem.src}" alt="${alt}" width="${size}" height="${size}" style="position:relative;width:100%;height:100%;object-fit:cover;display:block;filter:${filterCss};">`;
+      const alt = isMain ? activeItem.name : '';
+      const existingRim = container.querySelector(':scope > .rim-layer');
+      const existingImg = container.querySelector(':scope > img');
+      if (existingRim && existingImg) {
+        existingRim.style.background = rimOverlay;
+        if (existingImg.getAttribute('src') !== activeItem.src) {
+          existingImg.src = activeItem.src;
+        }
+        if (existingImg.alt !== alt) existingImg.alt = alt;
+        existingImg.style.filter = filterCss;
+      } else {
+        const rim = el('div', {
+          className: 'rim-layer',
+          'aria-hidden': 'true',
+          style: `background:${rimOverlay};`,
+        });
+        const img = el('img', {
+          className: isMain ? 'hero-portrait' : undefined,
+          src: activeItem.src,
+          alt,
+          width: size,
+          height: size,
+          decoding: 'async',
+          fetchpriority: isMain ? 'high' : undefined,
+          style: `position:relative;width:100%;height:100%;object-fit:cover;display:block;filter:${filterCss};`,
+        });
+        container.replaceChildren(rim, img);
+      }
     }
   };
 
@@ -370,8 +756,8 @@ function render() {
           state.filter = 'all';
           state.page = 0;
           state.subject = RASTER_CATALOG.muse[0].id;
-          triggerWave(0.24, 0.34);
           render();
+          ensurePreloadStarted();
         },
       }),
       el('button', {
@@ -384,8 +770,8 @@ function render() {
           state.filter = 'all';
           state.page = 0;
           state.subject = RASTER_CATALOG.studio[0].id;
-          triggerWave(0.24, 0.34);
           render();
+          ensurePreloadStarted();
         },
       }),
       el('button', {
@@ -395,8 +781,8 @@ function render() {
         text: 'Notion 手绘',
         onClick: () => {
           state.style = 'notion';
-          triggerWave(0.24, 0.34);
           render();
+          ensurePreloadStarted();
         },
       }),
     ]),
@@ -424,8 +810,8 @@ function render() {
           } else {
             state.page = 0;
           }
-          triggerWave(0.24, 0.34);
           render();
+          ensurePreloadStarted();
         },
       })
     );
@@ -451,6 +837,30 @@ function render() {
       const ring = on
         ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${ACCENT}`
         : 'inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(24,24,24,0.08)';
+      const cachedImg = decodedImageCache.get(item.src);
+      if (cachedImg) touchDecodedCache(item.src, cachedImg);
+      const isReady = Boolean(cachedImg) || fetchedUrls.has(item.src);
+      const thumbImg = el('img', {
+        src: item.src,
+        alt: '',
+        width: 60,
+        height: 60,
+        decoding: isReady ? 'sync' : 'async',
+        fetchpriority: isReady ? undefined : 'high',
+        style: 'width:60px;height:60px;object-fit:cover;display:block;',
+      });
+      if (!isReady) {
+        thumbImg.addEventListener(
+          'load',
+          () => {
+            if (thumbImg.naturalWidth > 0) {
+              fetchedUrls.add(item.src);
+              failedPreloadAt.delete(item.src);
+            }
+          },
+          { once: true }
+        );
+      }
       const btn = el(
         'button',
         {
@@ -461,20 +871,10 @@ function render() {
           style: `background:${makeStageBg(bd, 'softbox')};box-shadow:${ring};`,
           onClick: () => {
             state.subject = item.id;
-            triggerWave(0.24, 0.34);
             render();
           },
         },
-        [
-          el('img', {
-            src: item.src,
-            alt: '',
-            width: 60,
-            height: 60,
-            loading: 'lazy',
-            style: 'width:60px;height:60px;object-fit:cover;display:block;',
-          }),
-        ]
+        [thumbImg]
       );
       return btn;
     });
@@ -493,6 +893,7 @@ function render() {
               if (page > 0) {
                 state.page = page - 1;
                 render();
+                ensurePreloadStarted();
               }
             },
           }),
@@ -507,6 +908,7 @@ function render() {
               if (page < totalPages - 1) {
                 state.page = page + 1;
                 render();
+                ensurePreloadStarted();
               }
             },
           }),
@@ -536,7 +938,6 @@ function render() {
                 text: o.label,
                 onClick: () => {
                   state[stateKey] = o.id;
-                  triggerWave(0.24, 0.34);
                   render();
                 },
               })
@@ -572,7 +973,6 @@ function render() {
                 text: o.label,
                 onClick: () => {
                   state.nSkin = o.id;
-                  triggerWave(0.24, 0.34);
                   render();
                 },
               })
@@ -591,7 +991,6 @@ function render() {
                   'aria-pressed': state.nSkin === o.id,
                   onClick: () => {
                     state.nSkin = o.id;
-                    triggerWave(0.24, 0.34);
                     render();
                   },
                 },
@@ -625,7 +1024,6 @@ function render() {
             text: l.label,
             onClick: () => {
               state.lighting = l.id;
-              triggerWave(0.24, 0.34);
               render();
             },
           })
@@ -650,7 +1048,6 @@ function render() {
               'aria-pressed': state.bg === b.id,
               onClick: () => {
                 state.bg = b.id;
-                triggerWave(0.24, 0.34);
                 render();
               },
             },
@@ -681,7 +1078,6 @@ function render() {
             text: f.label,
             onClick: () => {
               state.frame = f.id;
-              triggerWave(0.24, 0.34);
               render();
             },
           })
@@ -689,6 +1085,8 @@ function render() {
       ),
     ])
   );
+
+  updatePreloadTargets(view);
 }
 
 // Static one-time wiring
@@ -703,7 +1101,6 @@ document.getElementById('btn-copy').addEventListener('click', () => {
       render();
     }, 2000);
   };
-  triggerWave(0.22, 0.56);
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     navigator.clipboard.writeText(url).then(() => setStatus('ok'), () => setStatus('fail'));
   } else {
@@ -734,15 +1131,8 @@ document.getElementById('btn-shuffle').addEventListener('click', () => {
     state.subject = safePool[idx].id;
     state.page = Math.floor(idx / PAGE_SIZE);
   }
-  triggerWave(0.24, 0.34);
   render();
-});
-
-document.getElementById('app').addEventListener('mousemove', (e) => {
-  if (!bgCanvas) return;
-  const rect = bgCanvas.getBoundingClientRect();
-  mouse.x = e.clientX - rect.left;
-  mouse.y = e.clientY - rect.top;
+  ensurePreloadStarted();
 });
 
 // Bottom accent cascade strip
@@ -756,6 +1146,8 @@ for (let i = 0; i < 24; i++) {
   );
 }
 
-window.addEventListener('resize', startBg);
+window.addEventListener('resize', handleBgResize);
 render();
-startBg();
+drawBgFrame(performance.now());
+requestAnimationFrame(() => requestAnimationFrame(playOpeningWaveOnce));
+waitForInitialVisibleImages();
