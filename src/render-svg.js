@@ -72,7 +72,8 @@ function renderPaths(comp, variantId, opts) {
     let fill = 'none';
     if (ft === 'p') fill = comp === 'head' ? opts.skinColor : opts.paperColor;
     else if (ft === 'i') {
-      if (opts.isInnerFace) fill = opts.featureInk;
+      if (opts.isBeard) fill = opts.darkSkin ? '#9E8C7C' : opts.inkColor;
+      else if (opts.isInnerFace) fill = opts.featureInk;
       else if (opts.isEyewear && opts.darkSkin && opts.nGlasses !== 'variant01' && opts.nGlasses !== 'variant09') {
         fill = '#DED3C4';
       } else {
@@ -114,7 +115,7 @@ export function renderNotionSvg(resolved) {
     `<g transform="translate(151 1029)">${renderPaths('clothes', notion.nClothes, { ...common, isInnerFace: false, isEyewear: false })}</g>` +
     `<g transform="translate(266 222)">${renderPaths('hair', notion.nHair, { ...common, isInnerFace: false, isEyewear: false })}</g>` +
     `<g transform="translate(791 872)">${renderPaths('mouth', notion.nMouth, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
-    `<g transform="translate(653 805)">${renderPaths('beard', notion.nBeard, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
+    `<g transform="translate(653 805)">${renderPaths('beard', notion.nBeard, { ...common, isInnerFace: false, isBeard: true, isEyewear: false })}</g>` +
     `<g transform="translate(901 669)">${renderPaths('nose', notion.nNose, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
     `<g transform="translate(805 733)">${renderPaths('eyes', notion.nEyes, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
     `<g transform="translate(610 681)">${renderPaths('glasses', notion.nGlasses, { ...common, isInnerFace: false, isEyewear: true })}</g>` +

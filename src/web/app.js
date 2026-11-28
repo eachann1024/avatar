@@ -214,7 +214,8 @@ function buildNotionSvgMarkup(backdrop, size, isMain) {
         let fill = 'none';
         if (e[1] === 'p') fill = comp === 'head' ? skinColor : paperColor;
         else if (e[1] === 'i') {
-          if (isInnerFace) fill = featureInk;
+          if (comp === 'beard') fill = darkSkin ? '#9E8C7C' : inkColor;
+          else if (isInnerFace) fill = featureInk;
           else if (isEyewear && darkSkin && state.nGlasses !== 'variant01' && state.nGlasses !== 'variant09') {
             fill = '#DED3C4';
           } else {
