@@ -923,88 +923,133 @@ function render() {
       ])
     );
   } else {
-    const addNotionChipRow = (title, items, stateKey, compact, topAlign) => {
+    const notionPartLayer = (comp, variantId, ink = '#181818', paper = '#FFFFFF') => {
+      if (!variantId || variantId === 'none') return '';
+      const els = NOTION_PATHS[comp]?.[variantId];
+      if (!els) return '';
+      return els
+        .map((e) => {
+          const fill = e[1] === 'p' ? paper : e[1] === 'i' ? ink : 'none';
+          const rule = e[2] ? ' fill-rule="evenodd" clip-rule="evenodd"' : '';
+          return `<path d="${e[0]}" fill="${fill}"${rule}></path>`;
+        })
+        .join('');
+    };
+
+    const buildPartPreviewSvg = (comp, variantId) => {
+      if (variantId === 'none') {
+        return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="none" stroke="#8C919C" stroke-width="2.2"/><line x1="16.2" y1="31.8" x2="31.8" y2="16.2" stroke="#8C919C" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      }
+      if (comp === 'hair') {
+        return (
+          `<svg viewBox="330 220 1000 1000" aria-hidden="true">` +
+          `<g transform="translate(532 491)" opacity="0.28">${notionPartLayer('head', 'variant01', '#6A6A6A', '#FFFFFF')}</g>` +
+          `<g transform="translate(266 222)">${notionPartLayer('hair', variantId, '#181818', '#FFFFFF')}</g>` +
+          `</svg>`
+        );
+      }
+      if (comp === 'glasses') {
+        return (
+          `<svg viewBox="640 650 510 340" aria-hidden="true">` +
+          `<g transform="translate(610 681)">${notionPartLayer('glasses', variantId, '#181818', '#FFFFFF')}</g>` +
+          `</svg>`
+        );
+      }
+      if (comp === 'beard') {
+        return (
+          `<svg viewBox="680 790 480 390" aria-hidden="true">` +
+          `<g transform="translate(532 491)" opacity="0.16">${notionPartLayer('head', 'variant01', '#6A6A6A', 'none')}</g>` +
+          `<g transform="translate(653 805)">${notionPartLayer('beard', variantId, '#181818', '#FFFFFF')}</g>` +
+          `</svg>`
+        );
+      }
+      if (comp === 'mouth') {
+        return (
+          `<svg viewBox="800 855 250 175" aria-hidden="true">` +
+          `<g transform="translate(791 872)">${notionPartLayer('mouth', variantId, '#181818', '#FFFFFF')}</g>` +
+          `</svg>`
+        );
+      }
+      if (comp === 'clothes') {
+        return (
+          `<svg viewBox="260 980 1200 680" aria-hidden="true">` +
+          `<g transform="translate(151 1029)">${notionPartLayer('clothes', variantId, '#181818', '#FFFFFF')}</g>` +
+          `</svg>`
+        );
+      }
+      return '';
+    };
+
+    const addNotionVisualRow = (title, comp, items, stateKey, topAlign) => {
       stack.appendChild(
         el('div', { className: topAlign ? 'ctrl-row-top' : 'ctrl-row' }, [
-          el('h2', { className: 'ctrl-label', style: topAlign ? 'line-height: 44px;' : undefined, text: title }),
+          el('h2', { className: 'ctrl-label', style: topAlign ? 'line-height: 54px;' : undefined, text: title }),
           el(
             'div',
-            { className: 'ctrl-body' },
-            items.map((o) =>
-              el('button', {
+            { className: 'ctrl-body part-grid' },
+            items.map((o) => {
+              const btn = el('button', {
                 type: 'button',
-                className: compact ? 'chip-btn compact' : 'chip-btn',
+                className: 'part-btn',
+                title: o.label,
+                'aria-label': `${title}：${o.label}`,
                 'aria-pressed': state[stateKey] === o.id,
-                text: o.label,
                 onClick: () => {
                   state[stateKey] = o.id;
                   render();
                 },
-              })
-            )
+              });
+              btn.innerHTML = buildPartPreviewSvg(comp, o.id);
+              return btn;
+            })
           ),
         ])
       );
     };
 
-    addNotionChipRow('发型', N_HAIRS, 'nHair', true, true);
-    addNotionChipRow('眼镜', N_GLASSES, 'nGlasses', false, false);
-    addNotionChipRow('胡须', N_BEARDS, 'nBeard', false, false);
-    addNotionChipRow('表情', N_MOUTHS, 'nMouth', false, false);
-    addNotionChipRow('衣着', N_CLOTHES, 'nClothes', true, false);
+    addNotionVisualRow('发型', 'hair', N_HAIRS, 'nHair', true);
+    addNotionVisualRow('眼镜', 'glasses', N_GLASSES, 'nGlasses', false);
+    addNotionVisualRow('胡须', 'beard', N_BEARDS, 'nBeard', false);
+    addNotionVisualRow('表情', 'mouth', N_MOUTHS, 'nMouth', false);
+    addNotionVisualRow('衣着', 'clothes', N_CLOTHES, 'nClothes', true);
 
-    // Paper & MST 1-10 skin tones
-    const paperModes = [
-      { id: 'paper', label: '纯白纸面' },
-      { id: 'duotone', label: '22% 轻双色' },
+    // Paper, duotone & MST 1-10 visual swatches (no text chips)
+    const duotoneTint = mixHex('#FFFFFF', activeBackdrop.d, 0.28);
+    const skinSwatches = [
+      { id: 'paper', label: '纯白纸面', bg: '#FFFFFF' },
+      { id: 'duotone', label: '22% 轻双色', bg: `linear-gradient(135deg, #FFFFFF 48%, ${duotoneTint} 52%)` },
+      ...N_SKINS.map((o) => ({ id: o.id, label: o.label, bg: o.hex })),
     ];
     stack.appendChild(
-      el('div', { className: 'ctrl-row-top' }, [
-        el('h2', { className: 'ctrl-label', style: 'line-height: 44px;', text: '纸面肤色' }),
-        el('div', { style: 'flex: 999 1 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;' }, [
-          el(
-            'div',
-            { style: 'display: flex; flex-wrap: wrap; gap: 8px;' },
-            paperModes.map((o) =>
-              el('button', {
+      el('div', { className: 'ctrl-row' }, [
+        el('h2', { className: 'ctrl-label', text: '纸面肤色' }),
+        el(
+          'div',
+          { className: 'ctrl-body', style: 'gap: 4px;' },
+          skinSwatches.map((o) =>
+            el(
+              'button',
+              {
                 type: 'button',
-                className: 'chip-btn',
+                className: 'swatch-btn',
+                title: o.label,
+                'aria-label': o.label,
                 'aria-pressed': state.nSkin === o.id,
-                text: o.label,
                 onClick: () => {
                   state.nSkin = o.id;
                   render();
                 },
-              })
+              },
+              [
+                el('span', {
+                  'aria-hidden': 'true',
+                  className: 'swatch-dot',
+                  style: `width:26px;height:26px;background:${o.bg};box-shadow:inset 0 0 0 1px rgba(24,24,24,0.18),0 0 0 2px #FFFFFF,0 0 0 4px ${state.nSkin === o.id ? ACCENT : 'transparent'};`,
+                }),
+              ]
             )
-          ),
-          el(
-            'div',
-            { style: 'display: flex; flex-wrap: wrap; gap: 4px;' },
-            N_SKINS.map((o) =>
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'swatch-btn',
-                  'aria-label': o.label,
-                  'aria-pressed': state.nSkin === o.id,
-                  onClick: () => {
-                    state.nSkin = o.id;
-                    render();
-                  },
-                },
-                [
-                  el('span', {
-                    'aria-hidden': 'true',
-                    className: 'swatch-dot',
-                    style: `width:26px;height:26px;background:${o.hex};box-shadow:inset 0 0 0 1px rgba(24,24,24,0.14),0 0 0 2px #FFFFFF,0 0 0 4px ${state.nSkin === o.id ? ACCENT : 'transparent'};`,
-                  }),
-                ]
-              )
-            )
-          ),
-        ]),
+          )
+        ),
       ])
     );
   }
