@@ -6,6 +6,7 @@ import {
   N_BROWS,
   N_CLOTHES,
   N_EYES,
+  N_FACES,
   N_GLASSES,
   N_HAIRS,
   N_MOUTHS,
@@ -51,12 +52,13 @@ const ORIGIN = window.location.origin.includes('127.0.0.1') || window.location.o
 
 const state = {
   style: 'muse',
-  subject: RASTER_CATALOG.muse[0].id,
+  subject: 'muse-snow-owl',
   filter: 'all',
   page: 0,
   lighting: 'softbox',
-  bg: 'periwinkle',
-  frame: 'squircle',
+  bg: 'porcelain',
+  frame: 'circle',
+  nFace: 'variant01',
   nHair: 'variant17',
   nGlasses: 'variant03',
   nBeard: 'none',
@@ -488,6 +490,7 @@ function getNotionInnerMarkup(backdrop) {
   const featureInk = darkSkin ? '#F3EAE0' : inkColor;
 
   const key = [
+    state.nFace,
     state.nHair,
     state.nGlasses,
     state.nBeard,
@@ -532,7 +535,7 @@ function getNotionInnerMarkup(backdrop) {
   notionMarkupCacheKey = key;
   notionMarkupCacheInner =
     `<g transform="translate(0 174.4) translate(872 872) scale(1.28) translate(-872 -872)">` +
-    `<g transform="translate(532 491)">${layer('head', 'variant01', false, false)}</g>` +
+    `<g transform="translate(532 491)">${layer('head', state.nFace, false, false)}</g>` +
     `<g transform="translate(151 1029)">${layer('clothes', state.nClothes, false, false)}</g>` +
     `<g transform="translate(266 222)">${layer('hair', state.nHair, false, false)}</g>` +
     `<g transform="translate(791 872)">${layer('mouth', state.nMouth, true, false)}</g>` +
@@ -652,6 +655,7 @@ function updatePreloadTargets(view) {
 
 function getCurrentUrl(activeItem) {
   if (state.style === 'notion') {
+    const fSlug = (N_FACES.find((x) => x.id === state.nFace) || N_FACES[0]).slug;
     const hSlug = (N_HAIRS.find((x) => x.id === state.nHair) || N_HAIRS[0]).slug;
     const gSlug = (N_GLASSES.find((x) => x.id === state.nGlasses) || N_GLASSES[0]).slug;
     const bSlug = (N_BEARDS.find((x) => x.id === state.nBeard) || N_BEARDS[0]).slug;
@@ -660,7 +664,7 @@ function getCurrentUrl(activeItem) {
     const eSlug = state.nEyes.replace('variant', 'v');
     const brSlug = state.nBrows.replace('variant', 'v');
     const noSlug = state.nNose.replace('variant', 'v');
-    return `${ORIGIN}/v1/a.svg?style=notion&hair=${hSlug}&eyes=${eSlug}&brows=${brSlug}&nose=${noSlug}&glasses=${gSlug}&beard=${bSlug}&mouth=${mSlug}&clothes=${cSlug}&skin=${state.nSkin}&light=${state.lighting}&bg=${state.bg}&frame=${state.frame}`;
+    return `${ORIGIN}/v1/a.svg?style=notion&face=${fSlug}&hair=${hSlug}&eyes=${eSlug}&brows=${brSlug}&nose=${noSlug}&glasses=${gSlug}&beard=${bSlug}&mouth=${mSlug}&clothes=${cSlug}&skin=${state.nSkin}&light=${state.lighting}&bg=${state.bg}&frame=${state.frame}`;
   }
   return `${ORIGIN}/v1/a.png?style=${state.style}&seed=${activeItem.id}&light=${state.lighting}&bg=${state.bg}&frame=${state.frame}`;
 }
@@ -789,13 +793,10 @@ function render() {
       el('button', {
         type: 'button',
         className: 'seg-tab',
-        'aria-pressed': isStudio,
-        text: '原创插画',
+        'aria-pressed': isNotion,
+        text: 'Notion 手绘',
         onClick: () => {
-          state.style = 'studio';
-          state.filter = 'all';
-          state.page = 0;
-          state.subject = RASTER_CATALOG.studio[0].id;
+          state.style = 'notion';
           render();
           ensurePreloadStarted();
         },
@@ -803,10 +804,13 @@ function render() {
       el('button', {
         type: 'button',
         className: 'seg-tab',
-        'aria-pressed': isNotion,
-        text: 'Notion 手绘',
+        'aria-pressed': isStudio,
+        text: '原创插画',
         onClick: () => {
-          state.style = 'notion';
+          state.style = 'studio';
+          state.filter = 'all';
+          state.page = 0;
+          state.subject = RASTER_CATALOG.studio[0].id;
           render();
           ensurePreloadStarted();
         },
@@ -975,10 +979,17 @@ function render() {
       if (variantId === 'none') {
         return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="none" stroke="#8C919C" stroke-width="2.2"/><line x1="16.2" y1="31.8" x2="31.8" y2="16.2" stroke="#8C919C" stroke-width="2.2" stroke-linecap="round"/></svg>`;
       }
+      if (comp === 'head') {
+        return (
+          `<svg viewBox="460 440 720 720" aria-hidden="true">` +
+          `<g transform="translate(532 491)">${notionPartLayer('head', variantId, '#181818', '#FFFFFF')}</g>` +
+          `</svg>`
+        );
+      }
       if (comp === 'hair') {
         return (
           `<svg viewBox="330 220 1000 1000" aria-hidden="true">` +
-          `<g transform="translate(532 491)" opacity="0.28">${notionPartLayer('head', 'variant01', '#6A6A6A', '#FFFFFF')}</g>` +
+          `<g transform="translate(532 491)" opacity="0.28">${notionPartLayer('head', state.nFace, '#6A6A6A', '#FFFFFF')}</g>` +
           `<g transform="translate(266 222)">${notionPartLayer('hair', variantId, '#181818', '#FFFFFF')}</g>` +
           `</svg>`
         );
@@ -1042,6 +1053,7 @@ function render() {
       );
     };
 
+    addNotionVisualRow('脸型', 'head', N_FACES, 'nFace', false);
     addNotionVisualRow('发型', 'hair', N_HAIRS, 'nHair', true);
     addNotionVisualRow('眼镜', 'glasses', N_GLASSES, 'nGlasses', false);
     addNotionVisualRow('胡须', 'beard', N_BEARDS, 'nBeard', false);
@@ -1209,6 +1221,7 @@ document.getElementById('btn-shuffle').addEventListener('click', () => {
   state.lighting = pick(LIGHTINGS).id;
   if (state.style === 'notion') {
     const skinChoices = ['paper', 'duotone', ...N_SKINS.map((k) => k.id)];
+    state.nFace = pick(N_FACES).id;
     state.nHair = pick(N_HAIRS).id;
     state.nGlasses = Math.random() < 0.4 ? pick(N_GLASSES.slice(1)).id : 'none';
     state.nBeard = Math.random() < 0.25 ? pick(N_BEARDS.slice(1)).id : 'none';

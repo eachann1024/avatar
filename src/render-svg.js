@@ -111,7 +111,7 @@ export function renderNotionSvg(resolved) {
       : 'rgba(24,24,24,0.14)';
 
   const body =
-    `<g transform="translate(532 491)">${renderPaths('head', 'variant01', { ...common, isInnerFace: false, isEyewear: false })}</g>` +
+    `<g transform="translate(532 491)">${renderPaths('head', notion.nFace || 'variant01', { ...common, isInnerFace: false, isEyewear: false })}</g>` +
     `<g transform="translate(151 1029)">${renderPaths('clothes', notion.nClothes, { ...common, isInnerFace: false, isEyewear: false })}</g>` +
     `<g transform="translate(266 222)">${renderPaths('hair', notion.nHair, { ...common, isInnerFace: false, isEyewear: false })}</g>` +
     `<g transform="translate(791 872)">${renderPaths('mouth', notion.nMouth, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
