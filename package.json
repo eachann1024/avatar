@@ -1,0 +1,12 @@
+{
+  "name": "avatar-cooool",
+  "version": "1.0.0",
+  "description": "Open-source, permanently free avatar workbench & edge API (Muse 3D, Studio Editorial, Notion Hand-Drawn) with llms.txt, Agent Skill, and zero-auth MCP.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "prepare:assets": "bun scripts/prepare-assets.mjs",
+    "dev": "bun run prepare:assets && wrangler dev",
+    "deploy": "bun run prepare:assets && wrangler deploy --config wrangler.jsonc"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.DS_Store
+public/assets/
+public/raw/
+public/app.js

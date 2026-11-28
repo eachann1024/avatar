@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar · 棚拍自由拼装台</title>
+<meta name="description" content="开源永久免费的头像服务：Muse 3D、原创插画与 Notion 手绘实时拼装，提供 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
+<meta property="og:title" content="Avatar · 棚拍自由拼装台">
+<meta property="og:description" content="开源永久免费：Muse 3D、原创插画与 Notion 手绘头像实时拼装与直链 API。">
+<meta property="og:image" content="https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230000FF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  color: #181818;
+  background: #FFFFFF;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: #6A6A6A; text-decoration: none; transition: color 160ms ease; }
+a:hover { color: #181818; }
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease, color 180ms ease, box-shadow 220ms ease;
+}
+button:active:not(:disabled) { transform: scale(0.96); }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offset: 2px; }
+.brand-link:hover .brand-sq { width: 30px !important; border-radius: 5px !important; }
+.brand-sq { transition: width 320ms cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 220ms ease; }
+.cta-primary:hover { background: #0000CC !important; box-shadow: 0 10px 28px rgba(0, 0, 255, 0.24) !important; }
+.cta-secondary:hover { background: #E8EAEE !important; }
+.hero-stage, .preview-sm, .preview-xs {
+  transition: border-radius 320ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 280ms ease, background 280ms ease;
+}
+[data-frame="squircle"] { corner-shape: squircle; }
+.hero-portrait {
+  transform-origin: center 14%;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 260ms ease;
+}
+.hero-stage:hover .hero-portrait { transform: scale(1.015); }
+.thumb-btn { transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease; }
+.thumb-btn:hover { transform: translateY(-2px); }
+.cascade-bar { transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 360ms ease; }
+.cascade-bar:hover { transform: scaleY(1.8); background: #0000FF !important; }
+.mono { font-family: "Geist Mono", ui-monospace, Menlo, monospace; }
+.page-shell { position: relative; overflow: hidden; background: #FFFFFF; color: #181818; min-height: 100vh; }
+.page-inner { position: relative; max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
+.brand-link { display: flex; align-items: center; gap: 12px; min-height: 44px; color: #181818; }
+.site-nav { display: flex; align-items: center; gap: 36px; font-size: 14px; font-weight: 500; }
+.site-nav a { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.workbench { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 56px; padding: 48px 0 96px; }
+.stage-col { flex: 0 1 404px; width: 100%; max-width: 404px; display: flex; flex-direction: column; gap: 24px; }
+.preview-pair { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: clamp(12px, 3vw, 20px); }
+.hero-stage {
+  position: relative;
+  width: clamp(180px, calc(100% - 60px), 320px);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.small-previews { display: flex; flex-direction: column; align-items: center; gap: 18px; flex: 0 0 auto; }
+.small-item { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.preview-sm {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(24,24,24,0.06), 0 8px 18px -8px rgba(24,24,24,0.16);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.preview-xs {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(24,24,24,0.06);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.rim-layer { position: absolute; inset: 0; pointer-events: none; }
+.url-box {
+  display: block;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #F6F7F9;
+  border: 1px solid #ECEEF2;
+  font-size: 11.5px;
+  line-height: 18px;
+  color: #181818;
+  overflow-wrap: anywhere;
+}
+.actions-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 12px;
+  background: #0000FF;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgba(0, 0, 255, 0.16);
+}
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  justify-content: center;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  background: #F2F3F5;
+  color: #181818;
+  font-size: 15px;
+  font-weight: 500;
+}
+.controls-col { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+.controls-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.controls-stack { display: flex; flex-direction: column; gap: 22px; }
+.ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.ctrl-row-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; }
+.ctrl-label { margin: 0; flex: 0 0 72px; font-size: 14px; font-weight: 500; color: #6A6A6A; }
+.ctrl-body { flex: 999 1 320px; display: flex; flex-wrap: wrap; gap: 8px; }
+.seg-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F2F3F5; }
+.seg-tab { min-height: 44px; padding: 0 18px; border: none; border-radius: 9px; font-size: 14px; font-weight: 600; background: transparent; color: #6A6A6A; }
+.seg-tab[aria-pressed="true"] { background: #FFFFFF; color: #181818; box-shadow: 0 2px 6px rgba(24,24,24,0.08); }
+.chip-btn { min-width: 44px; min-height: 44px; padding: 0 14px; border: none; border-radius: 11px; font-size: 13px; font-weight: 500; background: #F2F3F5; color: #181818; }
+.chip-btn.compact { padding: 0 11px; }
+.chip-btn.lg { padding: 0 16px; border-radius: 12px; font-size: 14px; }
+.chip-btn[aria-pressed="true"] { background: #181818; color: #FFFFFF; }
+.swatch-btn { width: 44px; height: 44px; padding: 0; border: none; border-radius: 999px; background: none; display: flex; align-items: center; justify-content: center; }
+.swatch-dot { border-radius: 999px; display: block; }
+.thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 12px; }
+.thumb-btn {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.access-section { display: flex; flex-direction: column; gap: 36px; padding: 0 0 80px; }
+.access-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 40px; }
+.access-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.access-card h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+.access-code { font-size: 13px; line-height: 22px; color: #6A6A6A; overflow-wrap: anywhere; }
+.access-code:hover { color: #0000FF; }
+.site-footer { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px 64px; padding: 0 0 40px; font-size: 14px; line-height: 22px; color: #6A6A6A; }
+.cascade-strip { height: 22px; padding-bottom: 12px; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.cascade-bar { height: 6px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app" class="page-shell">
+  <canvas id="bg-canvas" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 100%; height: 920px; display: block; pointer-events: none;"></canvas>
+  <div class="page-inner">
+    <header class="site-header">
+      <a href="#top" class="brand-link">
+        <span class="brand-sq" aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; background: #0000FF; display: block;"></span>
+        <span style="font-size: 16px; font-weight: 600; letter-spacing: -0.02em;">Avatar</span>
+      </a>
+      <nav aria-label="主导航" class="site-nav">
+        <a href="#access">接入</a>
+        <a href="https://github.com/eachann1024/avatar" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="workbench">
+        <div class="stage-col">
+          <div class="preview-pair">
+            <div id="hero-stage" class="hero-stage" data-frame="squircle"></div>
+            <div class="small-previews">
+              <div class="small-item">
+                <div id="preview-sm" class="preview-sm" data-frame="squircle"></div>
+                <span class="mono" style="font-size: 11px; color: #6A6A6A;">48px</span>
+              </div>
+              <div class="small-item">
+                <div id="preview-xs" class="preview-xs" data-frame="squircle"></div>
+                <span class="mono" style="font-size: 11px; color: #6A6A6A;">28px</span>
+              </div>
+            </div>
+          </div>
+
+          <code id="url-box" class="mono url-box"></code>
+
+          <div class="actions-row">
+            <button id="btn-copy" type="button" class="cta-primary">
+              <span id="copy-label">复制链接</span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+            <button id="btn-shuffle" type="button" class="cta-secondary">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+              <span>随机组合</span>
+            </button>
+            <a id="btn-download" class="cta-secondary" aria-label="下载头像" title="下载头像" download>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="controls-col">
+          <h1 class="controls-title">实时拼装画风、特征与棚拍光效</h1>
+          <div id="controls-stack" class="controls-stack"></div>
+        </div>
+      </section>
+
+      <section id="access" class="access-section">
+        <h2 style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 600;">接入</h2>
+        <div class="access-grid">
+          <div class="access-card">
+            <h3>URL</h3>
+            <a id="access-url" class="mono access-code" href="/v1/a.png?style=muse&seed=cat-blue-eyes" target="_blank" rel="noopener">avatar.cooool.top/v1/a.png?style=muse&amp;seed=cat-blue-eyes</a>
+          </div>
+          <div class="access-card">
+            <h3>llms.txt</h3>
+            <a class="mono access-code" href="/llms.txt" target="_blank" rel="noopener">avatar.cooool.top/llms.txt</a>
+          </div>
+          <div class="access-card">
+            <h3>Agent Skill</h3>
+            <code class="mono access-code">npx skills add eachann1024/avatar</code>
+          </div>
+          <div class="access-card">
+            <h3>MCP</h3>
+            <a class="mono access-code" href="/mcp" target="_blank" rel="noopener">avatar.cooool.top/mcp</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span style="flex: 0 0 auto;">开源，永久免费</span>
+      <span style="flex: 1 1 320px; max-width: 580px; text-wrap: pretty;">只统计调用次数、接口类型与响应码，不记录 IP、Cookie 与 seed 原文；自托管设 TELEMETRY=0 即可关闭。</span>
+    </footer>
+
+    <div id="cascade-strip" aria-hidden="true" class="cascade-strip"></div>
+  </div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
