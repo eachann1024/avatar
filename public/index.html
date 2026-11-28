@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Avatar · 棚拍自由拼装台</title>
+<title>Bot 头像生成器</title>
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="AI usage guide">
-<meta name="description" content="开源永久免费的头像服务：Muse 与 Notion 实时拼装，提供 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
-<meta property="og:title" content="Avatar · 棚拍自由拼装台">
-<meta property="og:description" content="开源永久免费：Muse 与 Notion 头像实时拼装与直链 API。">
+<meta name="description" content="Bot 头像生成器：开源永久免费，一键为 Bot、Agent 与用户生成 Muse / Notion 风格头像，支持直链 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
+<meta property="og:title" content="Bot 头像生成器">
+<meta property="og:description" content="开源永久免费的 Bot 头像生成器：Muse / Notion 风格，一条链接直接用。">
 <meta property="og:image" content="https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=circle">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -145,7 +145,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
   font-weight: 500;
 }
 .controls-col { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
-.controls-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .controls-stack { display: flex; flex-direction: column; gap: 22px; }
 .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .ctrl-row-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; }
@@ -316,7 +316,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
             <path d="M32 0.5H42C56.7 0.5 63.5 7.3 63.5 22V42C63.5 56.7 56.7 63.5 42 63.5H22C7.3 63.5 0.5 56.7 0.5 42V22C0.5 7.3 7.3 0.5 22 0.5H32Z" stroke="url(#av-brand-edge)" stroke-width="0.9"/>
           </g>
         </svg>
-        <span style="font-size: 16px; font-weight: 600; letter-spacing: -0.02em;">Avatar</span>
+        <span style="font-size: 16px; font-weight: 600; letter-spacing: -0.02em;">Bot 头像生成器</span>
       </a>
       <nav aria-label="主导航" class="site-nav">
         <a href="#access">接入</a>
@@ -359,7 +359,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
         </div>
 
         <div class="controls-col">
-          <h1 class="controls-title">实时拼装画风、特征与棚拍光效</h1>
+          <h1 class="sr-only">Bot 头像生成器</h1>
           <div id="controls-stack" class="controls-stack"></div>
         </div>
       </section>
