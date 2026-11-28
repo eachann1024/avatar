@@ -31,8 +31,8 @@ export const FRAMES = [
 export const N_FACES = [
   { id: 'variant01', slug: 'oval', label: '鹅蛋脸' },
   { id: 'variant02', slug: 'round', label: '圆脸' },
-  { id: 'variant03', slug: 'square', label: '方脸' },
-  { id: 'variant04', slug: 'heart', label: '瓜子脸' },
+  { id: 'variant03', slug: 'heart', label: '瓜子脸' },
+  { id: 'variant04', slug: 'square', label: '方脸' },
   { id: 'variant05', slug: 'long', label: '长脸' },
 ];
 
@@ -285,12 +285,12 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
       if (hwPool.length) hairObj = rng ? pick(hwPool) : hwPool[0];
     }
     if (!hairObj) {
-      hairObj = rng && !hasExplicitTrait ? pick(N_HAIRS) : N_HAIRS.find((h) => h.id === 'variant17');
+      hairObj = rng && !hasExplicitTrait ? pick(N_HAIRS) : N_HAIRS.find((h) => h.id === 'variant01');
     }
 
     const glassesObj =
       findBySlugOrId(N_GLASSES, get('glasses')) ||
-      (rng && !hasExplicitTrait ? (rng() < 0.35 ? pick(N_GLASSES.slice(1)) : N_GLASSES[0]) : N_GLASSES.find((g) => g.id === 'variant03'));
+      (rng && !hasExplicitTrait ? (rng() < 0.35 ? pick(N_GLASSES.slice(1)) : N_GLASSES[0]) : N_GLASSES[0]);
 
     const beardObj =
       findBySlugOrId(N_BEARDS, get('beard')) ||
@@ -298,15 +298,15 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
 
     const mouthObj =
       findBySlugOrId(N_MOUTHS, get('mouth')) ||
-      (rng && !hasExplicitTrait ? pick(N_MOUTHS) : N_MOUTHS[0]);
+      (rng && !hasExplicitTrait ? pick(N_MOUTHS) : N_MOUTHS.find((m) => m.id === 'variant22') || N_MOUTHS[0]);
 
     const clothesObj =
       findBySlugOrId(N_CLOTHES, get('clothes')) ||
       (rng && !hasExplicitTrait ? pick(N_CLOTHES) : N_CLOTHES.find((c) => c.id === 'variant23'));
 
-    const nEyes = normVariant(get('eyes'), N_EYES, rng && !hasExplicitTrait ? pick(N_EYES) : 'variant01');
-    const nBrows = normVariant(get('brows'), N_BROWS, rng && !hasExplicitTrait ? pick(N_BROWS) : 'variant01');
-    const nNose = normVariant(get('nose'), N_NOSES, rng && !hasExplicitTrait ? pick(N_NOSES) : 'variant01');
+    const nEyes = normVariant(get('eyes'), N_EYES, rng && !hasExplicitTrait ? pick(N_EYES) : 'variant05');
+    const nBrows = normVariant(get('brows'), N_BROWS, rng && !hasExplicitTrait ? pick(N_BROWS) : 'variant05');
+    const nNose = normVariant(get('nose'), N_NOSES, rng && !hasExplicitTrait ? pick(N_NOSES) : 'variant06');
 
     const rawSkin = String(get('skin') || '').trim().toLowerCase();
     const validSkins = ['paper', 'duotone', ...N_SKINS.map((k) => k.id)];
