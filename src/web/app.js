@@ -63,7 +63,7 @@ const state = {
   nMouth: 'variant22',
   nClothes: 'variant23',
   nEyes: 'variant05',
-  nBrows: 'variant05',
+  nBrows: 'variant09',
   nNose: 'variant06',
   nSkin: 'duotone',
   copyStatus: 'idle',
@@ -683,7 +683,7 @@ function render() {
   const isMuse = state.style === 'muse';
   const isNotion = state.style === 'notion';
   const activeBackdrop = BACKDROPS.find((b) => b.id === state.bg) || BACKDROPS[1];
-  const activeFrame = FRAMES.find((f) => f.id === state.frame) || FRAMES[1];
+  const activeFrame = FRAMES.find((f) => f.id === state.frame) || FRAMES[0];
   const stageBg = makeStageBg(activeBackdrop, state.lighting);
   const rimOverlay = makeRimOverlay(state.lighting);
   const stageShadow = `inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(24,24,24,0.06), 0 28px 64px -22px ${activeBackdrop.glow}, 0 8px 20px -12px rgba(24,24,24,0.10)`;
@@ -772,7 +772,7 @@ function render() {
         type: 'button',
         className: 'seg-tab',
         'aria-pressed': isMuse,
-        text: 'Muse 3D',
+        text: 'Muse',
         onClick: () => {
           state.style = 'muse';
           state.filter = 'all';
@@ -786,7 +786,7 @@ function render() {
         type: 'button',
         className: 'seg-tab',
         'aria-pressed': isNotion,
-        text: 'Notion 手绘',
+        text: 'Notion',
         onClick: () => {
           state.style = 'notion';
           render();
@@ -953,55 +953,54 @@ function render() {
         .join('');
     };
 
+    const PART_POS = {
+      head: [532, 491],
+      clothes: [151, 1029],
+      hair: [266, 222],
+      mouth: [791, 872],
+      beard: [653, 805],
+      nose: [901, 669],
+      eyes: [805, 733],
+      glasses: [610, 681],
+      eyebrows: [775, 657],
+    };
+    const PART_VIEW = {
+      hair: '300 200 1060 1060',
+      eyes: '640 600 500 500',
+      glasses: '575 520 580 580',
+      beard: '580 600 580 580',
+      mouth: '660 680 460 460',
+      clothes: '250 900 1240 860',
+    };
+    const PART_CONTEXT = {
+      hair: ['head'],
+      eyes: ['head', 'eyebrows', 'nose'],
+      glasses: ['head', 'eyebrows', 'eyes', 'nose'],
+      beard: ['head', 'nose', 'mouth'],
+      mouth: ['head', 'nose'],
+      clothes: ['head'],
+    };
+    const CTX_STATE = { eyebrows: 'nBrows', eyes: 'nEyes', nose: 'nNose', mouth: 'nMouth' };
+    const placed = (comp, variantId, ink, paper) => {
+      const [x, y] = PART_POS[comp];
+      return `<g transform="translate(${x} ${y})">${notionPartLayer(comp, variantId, ink, paper)}</g>`;
+    };
+
     const buildPartPreviewSvg = (comp, variantId) => {
       if (variantId === 'none') {
-        return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="none" stroke="#8C919C" stroke-width="2.2"/><line x1="16.2" y1="31.8" x2="31.8" y2="16.2" stroke="#8C919C" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="none" stroke="#A3A8B3" stroke-width="2"/><line x1="17" y1="31" x2="31" y2="17" stroke="#A3A8B3" stroke-width="2" stroke-linecap="round"/></svg>`;
       }
-      if (comp === 'eyes') {
-        return (
-          `<svg viewBox="760 685 350 230" aria-hidden="true">` +
-          `<g transform="translate(805 733)">${notionPartLayer('eyes', variantId, '#181818', '#FFFFFF')}</g>` +
-          `</svg>`
-        );
-      }
-      if (comp === 'hair') {
-        return (
-          `<svg viewBox="330 220 1000 1000" aria-hidden="true">` +
-          `<g transform="translate(532 491)" opacity="0.28">${notionPartLayer('head', 'variant01', '#6A6A6A', '#FFFFFF')}</g>` +
-          `<g transform="translate(266 222)">${notionPartLayer('hair', variantId, '#181818', '#FFFFFF')}</g>` +
-          `</svg>`
-        );
-      }
-      if (comp === 'glasses') {
-        return (
-          `<svg viewBox="640 650 510 340" aria-hidden="true">` +
-          `<g transform="translate(610 681)">${notionPartLayer('glasses', variantId, '#181818', '#FFFFFF')}</g>` +
-          `</svg>`
-        );
-      }
-      if (comp === 'beard') {
-        return (
-          `<svg viewBox="680 790 480 390" aria-hidden="true">` +
-          `<g transform="translate(532 491)" opacity="0.16">${notionPartLayer('head', 'variant01', '#6A6A6A', 'none')}</g>` +
-          `<g transform="translate(653 805)">${notionPartLayer('beard', variantId, '#181818', '#FFFFFF')}</g>` +
-          `</svg>`
-        );
-      }
-      if (comp === 'mouth') {
-        return (
-          `<svg viewBox="800 855 250 175" aria-hidden="true">` +
-          `<g transform="translate(791 872)">${notionPartLayer('mouth', variantId, '#181818', '#FFFFFF')}</g>` +
-          `</svg>`
-        );
-      }
-      if (comp === 'clothes') {
-        return (
-          `<svg viewBox="260 980 1200 680" aria-hidden="true">` +
-          `<g transform="translate(151 1029)">${notionPartLayer('clothes', variantId, '#181818', '#FFFFFF')}</g>` +
-          `</svg>`
-        );
-      }
-      return '';
+      const view = PART_VIEW[comp];
+      if (!view) return '';
+      const context = (PART_CONTEXT[comp] || [])
+        .map((c) => (c === 'head' ? placed('head', 'variant01', '#B9BEC9', comp === 'hair' || comp === 'clothes' ? '#FFFFFF' : 'none') : placed(c, state[CTX_STATE[c]], '#C4C9D3', 'none')))
+        .join('');
+      return (
+        `<svg viewBox="${view}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` +
+        context +
+        placed(comp, variantId, '#181818', '#FFFFFF') +
+        `</svg>`
+      );
     };
 
     const addNotionVisualRow = (title, comp, items, stateKey, topAlign) => {
@@ -1034,9 +1033,7 @@ function render() {
     const eyeItems = [
       { id: 'variant05', label: '明亮豆豆眼' },
       { id: 'variant04', label: '灵动圆眼' },
-      { id: 'variant03', label: '轻眯笑眼' },
-      { id: 'variant01', label: '沉稳下垂眼' },
-      { id: 'variant02', label: '柔和复古眼' },
+      { id: 'variant03', label: '弯弯笑眼' },
     ];
     addNotionVisualRow('发型', 'hair', N_HAIRS, 'nHair', true);
     addNotionVisualRow('眼睛', 'eyes', eyeItems, 'nEyes', false);

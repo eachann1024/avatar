@@ -23,7 +23,7 @@ export const LIGHTINGS = [
 ];
 
 export const FRAMES = [
-  { id: 'circle', label: '圆形', r: '999px' },
+  { id: 'circle', label: '圆形', r: '50%' },
   { id: 'squircle', label: '超椭圆', r: '26%' },
   { id: 'rounded', label: '方角', r: '0px' },
 ];
@@ -57,9 +57,8 @@ export const N_HAIRS = [
 
 export const N_GLASSES = [
   { id: 'none', slug: 'none', label: '无' },
-  { id: 'variant03', slug: 'round', label: '圆框' },
+  { id: 'variant11', slug: 'round', label: '圆框', alias: ['minimal'] },
   { id: 'variant08', slug: 'square', label: '方框' },
-  { id: 'variant11', slug: 'minimal', label: '极简' },
   { id: 'variant01', slug: 'sunglasses-classic', label: '经典墨镜' },
   { id: 'variant09', slug: 'sunglasses-round', label: '圆墨镜' },
 ];
@@ -74,14 +73,11 @@ export const N_BEARDS = [
 ];
 
 export const N_MOUTHS = [
-  { id: 'variant03', slug: 'smile-warm', label: '微笑' },
-  { id: 'variant05', slug: 'smile-open', label: '露齿笑' },
-  { id: 'variant14', slug: 'smile-bright', label: '开怀笑' },
-  { id: 'variant17', slug: 'smirk', label: '轻笑' },
-  { id: 'variant22', slug: 'smile-gentle', label: '柔和' },
+  { id: 'variant22', slug: 'smile-gentle', label: '微笑', alias: ['smile-warm', 'variant03'] },
+  { id: 'variant14', slug: 'smile-bright', label: '开怀笑', alias: ['smile-open', 'variant05'] },
   { id: 'variant25', slug: 'smile-grin', label: '大笑' },
-  { id: 'variant13', slug: 'calm', label: '淡定' },
-  { id: 'variant01', slug: 'serious', label: '认真' },
+  { id: 'variant17', slug: 'smirk', label: '轻笑' },
+  { id: 'variant13', slug: 'calm', label: '淡定', alias: ['serious', 'variant01'] },
 ];
 
 export const N_CLOTHES = [
@@ -95,9 +91,9 @@ export const N_CLOTHES = [
   { id: 'variant25', slug: 'pocket-shirt', label: '工装衬衫' },
 ];
 
-export const N_EYES = ['variant01', 'variant02', 'variant03', 'variant04', 'variant05'];
-export const N_BROWS = ['variant01', 'variant03', 'variant05', 'variant07', 'variant09', 'variant11'];
-export const N_NOSES = ['variant01', 'variant03', 'variant06', 'variant10', 'variant12'];
+export const N_EYES = ['variant05', 'variant04', 'variant03'];
+export const N_BROWS = ['variant09', 'variant01', 'variant05', 'variant07'];
+export const N_NOSES = ['variant06', 'variant03', 'variant12'];
 
 export const N_SKINS = [
   { id: 'mst-1', hex: '#f6ede4', label: 'MST 1 象牙瓷' },
@@ -168,7 +164,7 @@ function normVariant(val, pool, fallback) {
 function findBySlugOrId(list, val) {
   if (!val) return null;
   const s = String(val).trim().toLowerCase();
-  return list.find((x) => x.slug === s || x.id === s) || null;
+  return list.find((x) => x.slug === s || x.id === s || (x.alias && x.alias.includes(s))) || null;
 }
 
 export function resolveBackdrop(bgParam, seed) {
@@ -243,14 +239,16 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
   const rawLight = String(get('light') || 'softbox').trim().toLowerCase();
   const lighting = LIGHTINGS.some((l) => l.id === rawLight) ? rawLight : 'softbox';
 
-  const rawFrame = String(get('frame') || 'squircle').trim().toLowerCase();
+  const rawFrame = String(get('frame') || 'circle').trim().toLowerCase();
   const frameId =
     rawFrame === 'circle'
       ? 'circle'
       : rawFrame === 'rounded' || rawFrame === 'square'
       ? 'rounded'
-      : 'squircle';
-  const frame = FRAMES.find((f) => f.id === frameId) || FRAMES[1];
+      : rawFrame === 'squircle'
+      ? 'squircle'
+      : 'circle';
+  const frame = FRAMES.find((f) => f.id === frameId) || FRAMES[0];
 
   const rawSize = Number(get('size') || 512);
   const size = Number.isFinite(rawSize) ? Math.max(32, Math.min(512, Math.round(rawSize))) : 512;
@@ -293,7 +291,7 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
       (rng && !hasExplicitTrait ? pick(N_CLOTHES) : N_CLOTHES.find((c) => c.id === 'variant23'));
 
     const nEyes = normVariant(get('eyes'), N_EYES, rng && !hasExplicitTrait ? pick(N_EYES) : 'variant05');
-    const nBrows = normVariant(get('brows'), N_BROWS, rng && !hasExplicitTrait ? pick(N_BROWS) : 'variant05');
+    const nBrows = normVariant(get('brows'), N_BROWS, rng && !hasExplicitTrait ? pick(N_BROWS) : 'variant09');
     const nNose = normVariant(get('nose'), N_NOSES, rng && !hasExplicitTrait ? pick(N_NOSES) : 'variant06');
 
     const rawSkin = String(get('skin') || '').trim().toLowerCase();

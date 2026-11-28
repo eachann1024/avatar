@@ -20,12 +20,12 @@ export function buildLlmsTxt(origin = 'https://avatar.cooool.top') {
 
   return `# Avatar (${origin})
 
-> Open-source, permanently free, zero-auth avatar service with 2 curated styles: Muse 3D (${museCount} portraits incl. ${musePets} pets) and Notion Hand-Drawn (real-time layered CC0 vector SVG).
+> Open-source, permanently free, zero-auth avatar service with 2 curated styles: Muse (${museCount} portraits incl. ${musePets} pets) and Notion (real-time layered CC0 vector SVG).
 
 ## Endpoints
 
-- PNG Avatar (Muse 3D): \`${origin}/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle\`
-- SVG Avatar (Notion Hand-Drawn, also works for muse): \`${origin}/v1/a.svg?style=notion&hair=short-quiff&eyes=v01&brows=v01&nose=v01&glasses=round&beard=none&mouth=smile-warm&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=squircle\`
+- PNG Avatar (Muse): \`${origin}/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=circle\`
+- SVG Avatar (Notion, also works for muse): \`${origin}/v1/a.svg?style=notion&hair=short-quiff&eyes=v05&brows=v09&nose=v06&glasses=round&beard=none&mouth=smile-gentle&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=circle\`
 - Seeded Notion Avatar (auto-picks deterministic traits): \`${origin}/v1/a.svg?style=notion&seed=alice&bg=peach&frame=circle\`
 - Machine-readable Catalog: \`${origin}/v1/catalog.json\`
 - Streamable HTTP MCP Server (zero-auth): \`${origin}/mcp\`
@@ -40,7 +40,7 @@ export function buildLlmsTxt(origin = 'https://avatar.cooool.top') {
 - \`seed\`: exact catalog ID (e.g. \`cat-blue-eyes\`, \`m-h-001\`) OR any arbitrary string (deterministically hashed)
 - \`light\`: ${LIGHTINGS.map((x) => `\`${x.id}\``).join(' | ')} (default: \`softbox\`)
 - \`bg\`: ${BACKDROPS.map((x) => `\`${x.id}\``).join(' | ')} | \`transparent\` | 6-digit hex \`RRGGBB\`
-- \`frame\`: ${FRAMES.map((x) => `\`${x.id}\``).join(' | ')} (alias \`square\` -> \`rounded\`; default: \`squircle\`)
+- \`frame\`: ${FRAMES.map((x) => `\`${x.id}\``).join(' | ')} (alias \`square\` -> \`rounded\`; default: \`circle\`)
 - \`size\`: integer \`32\`–\`512\` (default: \`512\`)
 
 ### Raster Filtering (when using free-form \`seed\` with \`style=muse\`)
@@ -50,7 +50,7 @@ export function buildLlmsTxt(origin = 'https://avatar.cooool.top') {
 - \`beard\`: \`none\` | \`beard\`
 - \`skin\`: \`light\` | \`medium\` | \`deep\`
 
-### Notion Hand-Drawn Assembly Parameters (\`style=notion\`)
+### Notion Assembly Parameters (\`style=notion\`)
 - \`hair\`: ${N_HAIRS.map((x) => `\`${x.slug}\``).join(', ')}
 - \`eyes\`: ${N_EYES.map((x) => `\`${x.replace('variant', 'v')}\``).join(', ')}
 - \`brows\`: ${N_BROWS.map((x) => `\`${x.replace('variant', 'v')}\``).join(', ')}
@@ -63,8 +63,8 @@ export function buildLlmsTxt(origin = 'https://avatar.cooool.top') {
 
 ## Ready-to-Use Examples
 
-- Plush Blue-Eyed White Cat (Muse 3D): \`${origin}/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle\`
-- Notion Hand-Drawn with Headscarf: \`${origin}/v1/a.svg?style=notion&hair=headscarf-classic&eyes=v02&brows=v03&nose=v01&glasses=round&beard=none&mouth=smile-warm&clothes=sweater&skin=duotone&light=softbox&bg=lavender&frame=squircle\`
+- Plush Blue-Eyed White Cat (Muse): \`${origin}/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=circle\`
+- Notion with Headscarf: \`${origin}/v1/a.svg?style=notion&hair=headscarf-classic&eyes=v04&brows=v01&nose=v03&glasses=none&beard=none&mouth=smile-bright&clothes=sweater&skin=duotone&light=softbox&bg=lavender&frame=circle\`
 - Transparent Cutout PNG: \`${origin}/v1/a.png?style=muse&seed=muse-red-panda&bg=transparent&frame=rounded\`
 
 ## Privacy & Telemetry

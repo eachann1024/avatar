@@ -27,7 +27,7 @@ const TOOLS = [
   {
     name: 'list_avatar_catalog',
     description:
-      'Browse available styles (muse 3D, notion hand-drawn), filter raster portraits by kind/glasses/headwear/beard/skin, and inspect all backdrops, studio lightings, frames, and Notion trait slugs.',
+      'Browse available styles (muse, notion), filter raster portraits by kind/glasses/headwear/beard/skin, and inspect all backdrops, studio lightings, frames, and Notion trait slugs.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -52,16 +52,16 @@ const TOOLS = [
         seed: { type: 'string', description: 'Exact catalog portrait ID (e.g. cat-blue-eyes, m-h-001) or any deterministic seed string.' },
         light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
         bg: { type: 'string', description: 'Named studio backdrop (porcelain, periwinkle, peach, butter, mint, sky, lavender, blush, coral, sage), transparent, or 6-digit hex.' },
-        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'squircle' },
+        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'circle' },
         size: { type: 'integer', minimum: 32, maximum: 512, default: 512 },
         format: { type: 'string', enum: ['auto', 'png', 'svg'], default: 'auto' },
         hair: { type: 'string', description: 'Notion hair/headwear slug (e.g. short-quiff, medium-bob, cap, turban, headscarf-classic).' },
-        eyes: { type: 'string', description: 'Notion eyes slug: v01..v05.' },
-        brows: { type: 'string', description: 'Notion eyebrows slug: v01, v03, v05, v07, v09, v11.' },
-        nose: { type: 'string', description: 'Notion nose slug: v01, v03, v06, v10, v12.' },
-        glasses: { type: 'string', description: 'Notion glasses slug or raster filter (none, round, square, minimal, sunglasses-classic, sunglasses-round).' },
+        eyes: { type: 'string', description: 'Notion eyes slug: v03, v04, v05.' },
+        brows: { type: 'string', description: 'Notion eyebrows slug: v01, v05, v07, v09.' },
+        nose: { type: 'string', description: 'Notion nose slug: v03, v06, v12.' },
+        glasses: { type: 'string', description: 'Notion glasses slug or raster filter (none, round, square, sunglasses-classic, sunglasses-round).' },
         beard: { type: 'string', description: 'Notion beard slug (none, stubble, mustache, goatee, short-beard, full-beard).' },
-        mouth: { type: 'string', description: 'Notion mouth slug (smile-warm, smile-open, smile-bright, smirk, smile-gentle, smile-grin, calm, serious).' },
+        mouth: { type: 'string', description: 'Notion mouth slug (smile-gentle, smile-bright, smile-grin, smirk, calm).' },
         clothes: { type: 'string', description: 'Notion clothes slug (sweater, jacket, varsity, rock-jacket, tie-shirt, collar, hoodie, pocket-shirt).' },
         skin: { type: 'string', description: 'Notion skin mode: paper, duotone, or mst-1..mst-10.' },
         kind: { type: 'string', enum: ['human', 'pet'], description: 'Optional filter for muse when picking from a free-form seed.' },
@@ -85,7 +85,7 @@ const TOOLS = [
         beard: { type: 'string', enum: ['none', 'beard'] },
         light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
         bg: { type: 'string' },
-        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'squircle' },
+        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'circle' },
         size: { type: 'integer', minimum: 32, maximum: 512, default: 512 },
       },
     },
@@ -107,7 +107,7 @@ const TOOLS = [
         },
         style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
         light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
-        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'squircle' },
+        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'circle' },
         kind: { type: 'string', enum: ['all', 'human', 'pet'], default: 'all' },
         size: { type: 'integer', minimum: 32, maximum: 512, default: 512 },
       },
@@ -183,7 +183,7 @@ function executeTool(name, args = {}, origin) {
     const members = Array.isArray(args.members) ? args.members.slice(0, 24) : [];
     const style = args.style === 'studio' || args.style === 'notion' ? args.style : 'muse';
     const light = args.light || 'softbox';
-    const frame = args.frame || 'squircle';
+    const frame = args.frame || 'circle';
     const size = args.size || 512;
     const bgPool = BACKDROPS.slice(1);
     const usedIds = new Set();
