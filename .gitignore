@@ -4,3 +4,4 @@ node_modules/
 public/assets/
 public/raw/
 public/app.js
+!skills/avatar/SKILL.md
