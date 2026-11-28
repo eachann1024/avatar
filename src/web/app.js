@@ -17,6 +17,32 @@ import {
 } from '../catalog.js';
 import { NOTION_PATHS } from '../notion-paths.js';
 
+const FILTER_ICONS = {
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>',
+  human: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5.2 19.2c1.1-3.3 3.7-5 6.8-5s5.7 1.7 6.8 5"/></svg>',
+  pet: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.2" cy="9.4" r="1.8"/><circle cx="10.4" cy="6.6" r="1.8"/><circle cx="13.8" cy="6.6" r="1.8"/><circle cx="16.8" cy="9.4" r="1.8"/><path d="M12 10.6c-2.7 0-5.1 2.2-5.1 4.6 0 1.7 1.3 2.8 2.8 2.8 1 0 1.6-.4 2.3-.4s1.3.4 2.3.4c1.5 0 2.8-1.1 2.8-2.8 0-2.4-2.4-4.6-5.1-4.6z"/></svg>',
+  glasses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="13" r="3.4"/><circle cx="16.8" cy="13" r="3.4"/><path d="M10.6 13c.8-.6 2-.6 2.8 0"/><path d="M3.8 12.6l-.8-.4"/><path d="M20.2 12.6l.8-.4"/></svg>',
+  sunglasses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.2h18"/><path d="M4.2 10.2h6.4v2.6a3.2 3.2 0 0 1-6.4 0v-2.6z" fill="currentColor"/><path d="M13.4 10.2h6.4v2.6a3.2 3.2 0 0 1-6.4 0v-2.6z" fill="currentColor"/></svg>',
+  headwear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 14.5v-1.2a6.5 6.5 0 0 1 13 0v1.2"/><path d="M3.5 15.2c3.2-.9 7.8-1.1 12.6-.7 2.2.2 4 .7 4.9 1.3-.8 1.2-2.7 1.7-5.6 1.5-4.3-.3-8.4-.5-11.9-.3z"/></svg>',
+  beard: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 10.8c-1.1-1.3-3-1.8-4.7-1.1-1.5.6-2.3 2-3.5 2.4-.5.2-.9.1-1.2-.2-.2.9.2 2 1.2 2.7 1.6 1.1 4.1 1.1 5.9-.1.9-.6 1.7-1.4 2.3-2.1.6.7 1.4 1.5 2.3 2.1 1.8 1.2 4.3 1.2 5.9.1 1-.7 1.4-1.8 1.2-2.7-.3.3-.7.4-1.2.2-1.2-.4-2-1.8-3.5-2.4-1.7-.7-3.6-.2-4.7 1.1z"/></svg>',
+};
+
+const LIGHT_ORB_STYLES = {
+  softbox: 'background:radial-gradient(circle at 30% 26%, #FFFFFF 0%, #E7EBF2 56%, #C5CCD8 100%);',
+  rim: 'background:radial-gradient(circle at 82% 20%, #4D88FF 0%, rgba(0,82,255,0.45) 28%, transparent 56%), radial-gradient(circle at 26% 78%, #FFFFFF 0%, transparent 45%), radial-gradient(circle at 46% 52%, #DCE3F2 0%, #8C9AB8 76%, #4A5A7A 100%);',
+  warm: 'background:radial-gradient(circle at 28% 24%, #FFF6DF 0%, #FFD699 48%, #E59E5C 100%);',
+  porcelain: 'background:radial-gradient(circle at 50% 24%, #FFFFFF 0%, #FAFBFD 64%, #E6E9F0 100%);',
+};
+
+const FRAME_ICONS = {
+  circle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/></svg>',
+  squircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="4.8"/></svg>',
+  rounded: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4.8" y="4.8" width="14.4" height="14.4" rx="0.6"/></svg>',
+};
+
+const PAGER_PREV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 6 8.5 12 14.5 18"/></svg>';
+const PAGER_NEXT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 6 15.5 12 9.5 18"/></svg>';
+
 const ACCENT = '#0000FF';
 const PAGE_SIZE = 24;
 const ORIGIN = window.location.origin.includes('127.0.0.1') || window.location.origin.includes('localhost')
@@ -791,13 +817,14 @@ function render() {
 
   // 2. Style-specific controls
   if (!isNotion) {
-    // Filter row
-    const filterButtons = filters.map((f) =>
-      el('button', {
+    // Filter row (pure visual icons)
+    const filterButtons = filters.map((f) => {
+      const btn = el('button', {
         type: 'button',
-        className: 'chip-btn',
+        className: 'icon-opt',
+        title: f.label,
+        'aria-label': `筛选：${f.label}`,
         'aria-pressed': effFilter === f.id,
-        text: f.label,
         onClick: () => {
           const nextPool = applyFilter(stylePool, f.id);
           const idx = nextPool.findIndex((x) => x.id === state.subject);
@@ -813,8 +840,10 @@ function render() {
           render();
           ensurePreloadStarted();
         },
-      })
-    );
+      });
+      btn.innerHTML = FILTER_ICONS[f.id] || FILTER_ICONS.all;
+      return btn;
+    });
 
     stack.appendChild(
       el('div', { className: 'ctrl-row' }, [
@@ -881,37 +910,43 @@ function render() {
 
     const gridWrapChildren = [el('div', { className: 'thumb-grid' }, thumbs)];
     if (totalPages > 1) {
+      const prevBtn = el('button', {
+        type: 'button',
+        className: 'pager-icon',
+        disabled: page === 0,
+        title: '上一页',
+        'aria-label': '上一页',
+        onClick: () => {
+          if (page > 0) {
+            state.page = page - 1;
+            render();
+            ensurePreloadStarted();
+          }
+        },
+      });
+      prevBtn.innerHTML = PAGER_PREV_SVG;
+
+      const nextBtn = el('button', {
+        type: 'button',
+        className: 'pager-icon',
+        disabled: page >= totalPages - 1,
+        title: '下一页',
+        'aria-label': '下一页',
+        onClick: () => {
+          if (page < totalPages - 1) {
+            state.page = page + 1;
+            render();
+            ensurePreloadStarted();
+          }
+        },
+      });
+      nextBtn.innerHTML = PAGER_NEXT_SVG;
+
       gridWrapChildren.push(
-        el('div', { style: 'display: flex; align-items: center; gap: 10px;' }, [
-          el('button', {
-            type: 'button',
-            className: 'chip-btn',
-            disabled: page === 0,
-            style: `color:${page === 0 ? '#A0A0A0' : '#181818'};`,
-            text: '上一页',
-            onClick: () => {
-              if (page > 0) {
-                state.page = page - 1;
-                render();
-                ensurePreloadStarted();
-              }
-            },
-          }),
-          el('span', { className: 'mono', style: 'font-size: 12px; color: #6A6A6A; padding: 0 6px;', text: `${page + 1} / ${totalPages}` }),
-          el('button', {
-            type: 'button',
-            className: 'chip-btn',
-            disabled: page >= totalPages - 1,
-            style: `color:${page >= totalPages - 1 ? '#A0A0A0' : '#181818'};`,
-            text: '下一页',
-            onClick: () => {
-              if (page < totalPages - 1) {
-                state.page = page + 1;
-                render();
-                ensurePreloadStarted();
-              }
-            },
-          }),
+        el('div', { className: 'pager-bar' }, [
+          prevBtn,
+          el('span', { className: 'mono', style: 'font-size: 12px; color: #6A6A6A; padding: 0 4px; min-width: 40px; text-align: center;', text: `${page + 1} / ${totalPages}` }),
+          nextBtn,
         ])
       );
     }
@@ -1054,24 +1089,35 @@ function render() {
     );
   }
 
-  // 3. Shared Studio Controls: Lighting, Backdrop, Frame
+  // 3. Shared Studio Controls: Lighting, Backdrop, Frame (all visual icons)
   stack.appendChild(
     el('div', { className: 'ctrl-row' }, [
       el('h2', { className: 'ctrl-label', text: '光效' }),
       el(
         'div',
-        { className: 'ctrl-body' },
+        { className: 'ctrl-body', style: 'gap: 6px;' },
         LIGHTINGS.map((l) =>
-          el('button', {
-            type: 'button',
-            className: 'chip-btn lg',
-            'aria-pressed': state.lighting === l.id,
-            text: l.label,
-            onClick: () => {
-              state.lighting = l.id;
-              render();
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'swatch-btn',
+              title: l.label,
+              'aria-label': `光效：${l.label}`,
+              'aria-pressed': state.lighting === l.id,
+              onClick: () => {
+                state.lighting = l.id;
+                render();
+              },
             },
-          })
+            [
+              el('span', {
+                'aria-hidden': 'true',
+                className: 'light-orb',
+                style: `${LIGHT_ORB_STYLES[l.id] || LIGHT_ORB_STYLES.softbox}box-shadow:inset 0 1px 2px rgba(255,255,255,0.85),inset 0 0 0 1px rgba(24,24,24,0.12),0 0 0 2px #FFFFFF,0 0 0 4px ${state.lighting === l.id ? ACCENT : 'transparent'};`,
+              }),
+            ]
+          )
         )
       ),
     ])
@@ -1089,6 +1135,7 @@ function render() {
             {
               type: 'button',
               className: 'swatch-btn',
+              title: b.label,
               'aria-label': b.label,
               'aria-pressed': state.bg === b.id,
               onClick: () => {
@@ -1114,19 +1161,22 @@ function render() {
       el('h2', { className: 'ctrl-label', text: '画框' }),
       el(
         'div',
-        { className: 'ctrl-body' },
-        FRAMES.map((f) =>
-          el('button', {
+        { className: 'ctrl-body', style: 'gap: 10px;' },
+        FRAMES.map((f) => {
+          const btn = el('button', {
             type: 'button',
-            className: 'chip-btn lg',
+            className: 'icon-opt',
+            title: f.label,
+            'aria-label': `画框：${f.label}`,
             'aria-pressed': state.frame === f.id,
-            text: f.label,
             onClick: () => {
               state.frame = f.id;
               render();
             },
-          })
-        )
+          });
+          btn.innerHTML = FRAME_ICONS[f.id] || FRAME_ICONS.squircle;
+          return btn;
+        })
       ),
     ])
   );

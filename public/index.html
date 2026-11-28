@@ -184,6 +184,56 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
   box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0000FF;
 }
 .part-btn svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.icon-opt {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #6E737D;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-opt:hover { background: rgba(24, 24, 24, 0.05); color: #181818; }
+.icon-opt[aria-pressed="true"] { background: transparent; color: #0000FF; }
+.icon-opt[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #0000FF;
+  transform: translateX(-50%);
+}
+.icon-opt svg { width: 21px; height: 21px; display: block; pointer-events: none; }
+.light-orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: block;
+  position: relative;
+}
+.pager-bar { display: inline-flex; align-items: center; gap: 6px; }
+.pager-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #181818;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pager-icon:hover:not(:disabled) { background: #F2F3F5; }
+.pager-icon:disabled { color: #C5C8CE; cursor: default; }
+.pager-icon svg { width: 18px; height: 18px; display: block; pointer-events: none; }
 .access-section { display: flex; flex-direction: column; gap: 36px; padding: 0 0 80px; }
 .access-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 40px; }
 .access-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
