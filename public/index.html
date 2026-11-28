@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avatar · 棚拍自由拼装台</title>
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="AI usage guide">
-<meta name="description" content="开源永久免费的头像服务：Muse 3D 与 Notion 手绘实时拼装，提供 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
+<meta name="description" content="开源永久免费的头像服务：Muse 与 Notion 实时拼装，提供 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
 <meta property="og:title" content="Avatar · 棚拍自由拼装台">
-<meta property="og:description" content="开源永久免费：Muse 3D 与 Notion 手绘头像实时拼装与直链 API。">
-<meta property="og:image" content="https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle">
+<meta property="og:description" content="开源永久免费：Muse 与 Notion 头像实时拼装与直链 API。">
+<meta property="og:image" content="https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=circle">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
@@ -176,20 +176,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
 .part-btn {
   width: 54px;
   height: 54px;
-  padding: 3px;
+  padding: 0;
   border: none;
-  border-radius: 14px;
-  background: #F6F7F9;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #F1F3F8 0%, #E6E9F0 100%);
   box-shadow: inset 0 0 0 1px rgba(24, 24, 24, 0.08);
+  transition: transform 0.15s ease, background 0.15s ease;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   color: #181818;
 }
-.part-btn:hover { background: #EEF1F6; }
+.part-btn:hover { background: #E4E8F0; transform: translateY(-1px); }
 .part-btn[aria-pressed="true"] {
-  background: #FFFFFF;
+  background: linear-gradient(180deg, #EEF1FF 0%, #DDE4FF 100%);
   box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0000FF;
 }
 .part-btn svg { width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -327,14 +328,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
       <section class="workbench">
         <div class="stage-col">
           <div class="preview-pair">
-            <div id="hero-stage" class="hero-stage" data-frame="squircle"></div>
+            <div id="hero-stage" class="hero-stage" data-frame="circle"></div>
             <div class="small-previews">
               <div class="small-item">
-                <div id="preview-sm" class="preview-sm" data-frame="squircle"></div>
+                <div id="preview-sm" class="preview-sm" data-frame="circle"></div>
                 <span class="mono" style="font-size: 11px; color: #6A6A6A;">48px</span>
               </div>
               <div class="small-item">
-                <div id="preview-xs" class="preview-xs" data-frame="squircle"></div>
+                <div id="preview-xs" class="preview-xs" data-frame="circle"></div>
                 <span class="mono" style="font-size: 11px; color: #6A6A6A;">28px</span>
               </div>
             </div>
