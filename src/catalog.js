@@ -28,14 +28,6 @@ export const FRAMES = [
   { id: 'rounded', label: '方角', r: '0px' },
 ];
 
-export const N_FACES = [
-  { id: 'variant01', slug: 'oval', label: '鹅蛋脸' },
-  { id: 'variant02', slug: 'round', label: '圆脸' },
-  { id: 'variant03', slug: 'heart', label: '瓜子脸' },
-  { id: 'variant04', slug: 'square', label: '方脸' },
-  { id: 'variant05', slug: 'long', label: '长脸' },
-];
-
 export const N_HAIRS = [
   { id: 'variant01', slug: 'short-crop', label: '蓬松短发', headwear: 'none' },
   { id: 'variant06', slug: 'short-side-part', label: '复古侧分', headwear: 'none' },
@@ -268,15 +260,11 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
 
   if (style === 'notion') {
     const hasExplicitTrait = Boolean(
-      get('face') || get('hair') || get('eyes') || get('brows') || get('nose') ||
+      get('hair') || get('eyes') || get('brows') || get('nose') ||
       get('glasses') || get('beard') || get('mouth') || get('clothes') || get('skin') || get('headwear')
     );
     const rng = seed ? mulberry32(fnv1a('notion|' + seed)) : null;
     const pick = (arr) => arr[Math.floor(rng() * arr.length)];
-
-    const faceObj =
-      findBySlugOrId(N_FACES, get('face')) ||
-      (rng && !hasExplicitTrait ? pick(N_FACES) : N_FACES[0]);
 
     let hairObj = findBySlugOrId(N_HAIRS, get('hair'));
     if (!hairObj && get('headwear')) {
@@ -319,7 +307,6 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
 
     const qs = new URLSearchParams({
       style: 'notion',
-      face: faceObj.slug,
       hair: hairObj.slug,
       eyes: eSlug,
       brows: brSlug,
@@ -344,8 +331,6 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
       seed: seed || null,
       rasterItem: null,
       notion: {
-        nFace: faceObj.id,
-        faceSlug: faceObj.slug,
         nHair: hairObj.id,
         hairSlug: hairObj.slug,
         nEyes,
