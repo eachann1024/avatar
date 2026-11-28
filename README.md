@@ -1,6 +1,6 @@
 # Avatar (`avatar.cooool.top`)
 
-开源、永久免费、零鉴权的棚拍头像拼装台与边缘直链 API：支持 **Muse 3D**（110 款，含 80 人物与 30 萌宠）、**原创插画**（108 款）与 **Notion 手绘**（实时分层 CC0 矢量拼装）。
+开源、永久免费、零鉴权的棚拍头像拼装台与边缘直链 API：支持 **Muse 3D**（110 款，含 80 人物与 30 萌宠）与 **Notion 手绘**（实时分层 CC0 矢量拼装）。
 
 在线拼装台：**https://avatar.cooool.top**
 
@@ -8,7 +8,6 @@
 
 - **直链 URL**
   - Muse 3D：`https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle`
-  - 原创插画：`https://avatar.cooool.top/v1/a.png?style=studio&seed=studio-cap-shades&light=warm&bg=peach&frame=circle`
   - Notion 手绘：`https://avatar.cooool.top/v1/a.svg?style=notion&hair=short-quiff&eyes=v01&brows=v01&nose=v01&glasses=round&beard=none&mouth=smile-warm&clothes=hoodie&skin=duotone&light=softbox&bg=periwinkle&frame=squircle`
 - **llms.txt**：`https://avatar.cooool.top/llms.txt`
 - **Agent Skill**：`npx skills add eachann1024/avatar`
@@ -19,7 +18,7 @@
 
 | 参数 | 可选值 | 说明 |
 | --- | --- | --- |
-| `style` | `muse` / `studio` / `notion` | 三种画风 |
+| `style` | `muse` / `notion` | 两种画风 |
 | `seed` | 任意字符或具体角色 ID | 相同 seed 恒定复现同一头像 |
 | `light` | `softbox` / `rim` / `warm` / `porcelain` | 四种棚拍光效 |
 | `bg` | 10 种内置背景色、`transparent` 或 6 位十六进制色值 | 棚拍渐变背景或透明底 |

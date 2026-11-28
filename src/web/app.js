@@ -601,7 +601,6 @@ function updatePreloadTargets(view) {
     lastRasterStyle = state.style;
   }
   const activeRasterStyle = state.style === 'notion' ? lastRasterStyle : state.style;
-  const otherRasterStyle = activeRasterStyle === 'muse' ? 'studio' : 'muse';
 
   const visibleUrls = [];
   const seenVisible = new Set();
@@ -643,8 +642,6 @@ function updatePreloadTargets(view) {
     for (const item of view.stylePool) pushBg(item.src);
   }
 
-  // Tier 2: all items of the other raster style tab
-  for (const item of RASTER_CATALOG[otherRasterStyle]) pushBg(item.src);
 
   preloadState = { visibleUrls, backgroundUrls };
   runPreloadWorkers();
@@ -684,7 +681,6 @@ function el(tag, attrs = {}, children = []) {
 
 function render() {
   const isMuse = state.style === 'muse';
-  const isStudio = state.style === 'studio';
   const isNotion = state.style === 'notion';
   const activeBackdrop = BACKDROPS.find((b) => b.id === state.bg) || BACKDROPS[1];
   const activeFrame = FRAMES.find((f) => f.id === state.frame) || FRAMES[1];
@@ -793,20 +789,6 @@ function render() {
         text: 'Notion 手绘',
         onClick: () => {
           state.style = 'notion';
-          render();
-          ensurePreloadStarted();
-        },
-      }),
-      el('button', {
-        type: 'button',
-        className: 'seg-tab',
-        'aria-pressed': isStudio,
-        text: '原创插画',
-        onClick: () => {
-          state.style = 'studio';
-          state.filter = 'all';
-          state.page = 0;
-          state.subject = RASTER_CATALOG.studio[0].id;
           render();
           ensurePreloadStarted();
         },

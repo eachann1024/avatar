@@ -27,11 +27,11 @@ const TOOLS = [
   {
     name: 'list_avatar_catalog',
     description:
-      'Browse available styles (muse 3D, studio editorial, notion hand-drawn), filter raster portraits by kind/glasses/headwear/beard/skin, and inspect all backdrops, studio lightings, frames, and Notion trait slugs.',
+      'Browse available styles (muse 3D, notion hand-drawn), filter raster portraits by kind/glasses/headwear/beard/skin, and inspect all backdrops, studio lightings, frames, and Notion trait slugs.',
     inputSchema: {
       type: 'object',
       properties: {
-        style: { type: 'string', enum: ['muse', 'studio', 'notion'], description: 'Target style to inspect.' },
+        style: { type: 'string', enum: ['muse', 'notion'], description: 'Target style to inspect.' },
         kind: { type: 'string', enum: ['all', 'human', 'pet'], description: 'Filter muse portraits by human or pet.' },
         glasses: { type: 'string', enum: ['all', 'none', 'glasses', 'sunglasses'] },
         headwear: { type: 'string', description: 'Filter headwear: all, any, none, cap, beanie, beret, headband, headscarf, turban.' },
@@ -44,12 +44,12 @@ const TOOLS = [
   {
     name: 'build_avatar_url',
     description:
-      'Build a deterministic, ready-to-use avatar image URL on avatar.cooool.top for muse (PNG), studio (PNG), or notion (SVG).',
+      'Build a deterministic, ready-to-use avatar image URL on avatar.cooool.top for muse (PNG) or notion (SVG).',
     inputSchema: {
       type: 'object',
       properties: {
-        style: { type: 'string', enum: ['muse', 'studio', 'notion'], default: 'muse' },
-        seed: { type: 'string', description: 'Exact catalog portrait ID (e.g. cat-blue-eyes, m-h-001, s-h-001) or any deterministic seed string.' },
+        style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
+        seed: { type: 'string', description: 'Exact catalog portrait ID (e.g. cat-blue-eyes, m-h-001) or any deterministic seed string.' },
         light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
         bg: { type: 'string', description: 'Named studio backdrop (porcelain, periwinkle, peach, butter, mint, sky, lavender, blush, coral, sage), transparent, or 6-digit hex.' },
         frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'squircle' },
@@ -78,7 +78,7 @@ const TOOLS = [
       required: ['seed'],
       properties: {
         seed: { type: 'string', description: 'Name, role, handle, or unique identifier.' },
-        style: { type: 'string', enum: ['muse', 'studio', 'notion'], default: 'muse' },
+        style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
         kind: { type: 'string', enum: ['human', 'pet'] },
         glasses: { type: 'string', enum: ['none', 'glasses', 'sunglasses'] },
         headwear: { type: 'string' },
@@ -105,7 +105,7 @@ const TOOLS = [
           items: { type: 'string' },
           description: 'List of member names or roles (e.g. ["Researcher", "Designer", "Engineer"]).',
         },
-        style: { type: 'string', enum: ['muse', 'studio', 'notion'], default: 'muse' },
+        style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
         light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
         frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'squircle' },
         kind: { type: 'string', enum: ['all', 'human', 'pet'], default: 'all' },

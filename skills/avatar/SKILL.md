@@ -1,22 +1,20 @@
 ---
 name: avatar
-description: Generate deterministic, zero-auth avatar image URLs from avatar.cooool.top across three styles (Muse 3D humans & pets, Studio Editorial portraits, and Notion Hand-Drawn layered SVG) with studio lighting, pastel backdrops, and circle/squircle/square frames. Use when creating avatars for users, docs, Notion workspaces, AI agents, bots, or team profiles.
+description: Generate deterministic, zero-auth avatar image URLs from avatar.cooool.top across two styles (Muse 3D humans & pets and Notion Hand-Drawn layered SVG) with studio lighting, pastel backdrops, and circle/squircle/square frames. Use when creating avatars for users, docs, Notion workspaces, AI agents, bots, or team profiles.
 ---
 
 # Avatar (`avatar.cooool.top`)
 
-Open-source, permanently free, zero-auth avatar service with 3 curated styles:
+Open-source, permanently free, zero-auth avatar service with 2 curated styles:
 
 - **`muse`** — 110 soft-porcelain 3D studio portraits (80 humans + 30 pets), real PNG at `/v1/a.png`
-- **`studio`** — 108 editorial gouache portraits, real PNG at `/v1/a.png`
 - **`notion`** — real-time CC0 layered hand-drawn vector SVG at `/v1/a.svg`
 
 ## Direct URL Formulas
 
-### Muse 3D / Studio Editorial (PNG)
+### Muse 3D (PNG)
 ```text
 https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle
-https://avatar.cooool.top/v1/a.png?style=studio&seed=studio-cap-shades&light=warm&bg=peach&frame=circle
 ```
 
 Pass any deterministic `seed` string (e.g. username or role) plus optional filters (`kind=human|pet`, `glasses=none|glasses|sunglasses`, `headwear=any|none|cap|beanie|beret|headband|headscarf|turban`, `beard=none|beard`, `skin=light|medium|deep`), or pass an exact catalog ID from `https://avatar.cooool.top/v1/catalog.json`.

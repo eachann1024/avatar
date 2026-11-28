@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avatar · 棚拍自由拼装台</title>
-<meta name="description" content="开源永久免费的头像服务：Muse 3D、原创插画与 Notion 手绘实时拼装，提供 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="AI usage guide">
+<meta name="description" content="开源永久免费的头像服务：Muse 3D 与 Notion 手绘实时拼装，提供 URL、llms.txt、Agent Skill 与零鉴权 MCP。">
 <meta property="og:title" content="Avatar · 棚拍自由拼装台">
-<meta property="og:description" content="开源永久免费：Muse 3D、原创插画与 Notion 手绘头像实时拼装与直链 API。">
+<meta property="og:description" content="开源永久免费：Muse 3D 与 Notion 手绘头像实时拼装与直链 API。">
 <meta property="og:image" content="https://avatar.cooool.top/v1/a.png?style=muse&seed=cat-blue-eyes&light=softbox&bg=periwinkle&frame=squircle">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -96,6 +97,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
 .rim-layer { position: absolute; inset: 0; pointer-events: none; }
 .url-box {
   display: block;
+  width: 100%;
+  height: 84px;
   padding: 14px 18px;
   border-radius: 14px;
   background: #F6F7F9;
@@ -104,12 +107,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0000FF; outline-offs
   line-height: 18px;
   color: #181818;
   overflow-wrap: anywhere;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
+.url-box::-webkit-scrollbar { width: 4px; }
+.url-box::-webkit-scrollbar-thumb { background: rgba(24, 24, 24, 0.16); border-radius: 999px; }
 .actions-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .cta-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-width: 132px;
   min-height: 48px;
   padding: 0 20px;
   border: none;
