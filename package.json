@@ -5,6 +5,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "test": "node --test",
     "prepare:assets": "bun scripts/prepare-assets.mjs",
     "dev": "bun run prepare:assets && wrangler dev",
     "deploy": "bun run prepare:assets && wrangler deploy --config wrangler.jsonc"
