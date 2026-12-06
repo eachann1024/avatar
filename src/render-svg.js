@@ -1,5 +1,9 @@
-import { NOTION_PATHS } from './notion-paths.js';
-import { N_SKINS, mixHex, lum } from './catalog.js';
+import { mixHex } from './catalog.js';
+import {
+  NOTION_PORTRAIT_TRANSFORM,
+  NOTION_VIEWBOX_SIZE,
+  renderNotionBody,
+} from './notion-svg.js';
 
 function squirclePath(S) {
   // Smooth continuous Lamé n≈4 superellipse in 0..S coordinate space
@@ -61,44 +65,9 @@ function backdropDefsAndRect(backdrop, lighting, S) {
   return { defs, layer };
 }
 
-function renderPaths(comp, variantId, opts) {
-  if (!variantId || variantId === 'none') return '';
-  const els = NOTION_PATHS[comp]?.[variantId];
-  if (!els || !els.length) return '';
-  let out = '';
-  for (let i = 0; i < els.length; i++) {
-    const e = els[i];
-    const ft = e[1];
-    let fill = 'none';
-    if (ft === 'p') fill = comp === 'head' ? opts.skinColor : opts.paperColor;
-    else if (ft === 'i') {
-      if (opts.isBeard) fill = opts.darkSkin ? '#9E8C7C' : opts.inkColor;
-      else if (opts.isInnerFace) fill = opts.featureInk;
-      else if (opts.isEyewear && opts.darkSkin && opts.nGlasses !== 'variant01' && opts.nGlasses !== 'variant09') {
-        fill = '#DED3C4';
-      } else {
-        fill = opts.inkColor;
-      }
-    }
-    const rule = e[2] ? ' fill-rule="evenodd" clip-rule="evenodd"' : '';
-    out += `<path d="${e[0]}" fill="${fill}"${rule}/>`;
-  }
-  return out;
-}
-
 export function renderNotionSvg(resolved) {
   const { backdrop, lighting, frame, size, notion } = resolved;
-  const S = 1744;
-
-  const basePaper = notion.nSkin === 'duotone' ? mixHex('#FFFFFF', backdrop.d, 0.22) : '#FFFFFF';
-  const paperColor = lighting === 'warm' ? mixHex(basePaper, '#FFF4E0', 0.14) : basePaper;
-  const mstObj = N_SKINS.find((k) => k.id === notion.nSkin);
-  const skinColor = mstObj ? mstObj.hex : paperColor;
-  const inkColor = lighting === 'warm' ? '#2B1F17' : '#181818';
-  const darkSkin = lum(skinColor) < 0.25;
-  const featureInk = darkSkin ? '#F3EAE0' : inkColor;
-
-  const common = { paperColor, skinColor, inkColor, featureInk, darkSkin, nGlasses: notion.nGlasses };
+  const S = NOTION_VIEWBOX_SIZE;
   const { defs, layer } = backdropDefsAndRect(backdrop, lighting, S);
 
   const shadowColor =
@@ -110,16 +79,7 @@ export function renderNotionSvg(resolved) {
       ? 'rgba(24,24,24,0.10)'
       : 'rgba(24,24,24,0.14)';
 
-  const body =
-    `<g transform="translate(532 491)">${renderPaths('head', 'variant01', { ...common, isInnerFace: false, isEyewear: false })}</g>` +
-    `<g transform="translate(151 1029)">${renderPaths('clothes', notion.nClothes, { ...common, isInnerFace: false, isEyewear: false })}</g>` +
-    `<g transform="translate(266 222)">${renderPaths('hair', notion.nHair, { ...common, isInnerFace: false, isEyewear: false })}</g>` +
-    `<g transform="translate(791 872)">${renderPaths('mouth', notion.nMouth, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
-    `<g transform="translate(653 805)">${renderPaths('beard', notion.nBeard, { ...common, isInnerFace: false, isBeard: true, isEyewear: false })}</g>` +
-    `<g transform="translate(901 669)">${renderPaths('nose', notion.nNose, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
-    `<g transform="translate(805 733)">${renderPaths('eyes', notion.nEyes, { ...common, isInnerFace: true, isEyewear: false })}</g>` +
-    `<g transform="translate(610 681)">${renderPaths('glasses', notion.nGlasses, { ...common, isInnerFace: false, isEyewear: true })}</g>` +
-    `<g transform="translate(775 657)">${renderPaths('eyebrows', notion.nBrows, { ...common, isInnerFace: true, isEyewear: false })}</g>`;
+  const body = renderNotionBody(notion, backdrop, lighting);
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${size}" height="${size}" role="img" aria-label="Notion 手绘头像">` +
@@ -130,7 +90,7 @@ export function renderNotionSvg(resolved) {
     `</defs>` +
     `<g clip-path="url(#frame)">` +
     layer +
-    `<g filter="url(#lift)" transform="translate(0 174.4) translate(872 872) scale(1.28) translate(-872 -872)">` +
+    `<g filter="url(#lift)" transform="${NOTION_PORTRAIT_TRANSFORM}">` +
     body +
     `</g>` +
     `</g>` +

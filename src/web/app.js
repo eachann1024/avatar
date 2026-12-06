@@ -12,10 +12,14 @@ import {
   N_NOSES,
   N_SKINS,
   RASTER_CATALOG,
-  lum,
   mixHex,
 } from '../catalog.js';
-import { NOTION_PATHS } from '../notion-paths.js';
+import {
+  NOTION_PORTRAIT_TRANSFORM,
+  NOTION_VIEWBOX_SIZE,
+  renderNotionBody,
+  renderNotionPartGroup,
+} from '../notion-svg.js';
 
 const FILTER_ICONS = {
   all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>',
@@ -479,14 +483,6 @@ let notionMarkupCacheKey = '';
 let notionMarkupCacheInner = '';
 
 function getNotionInnerMarkup(backdrop) {
-  const basePaper = state.nSkin === 'duotone' ? mixHex('#FFFFFF', backdrop.d, 0.22) : '#FFFFFF';
-  const paperColor = state.lighting === 'warm' ? mixHex(basePaper, '#FFF4E0', 0.14) : basePaper;
-  const mstObj = N_SKINS.find((k) => k.id === state.nSkin);
-  const skinColor = mstObj ? mstObj.hex : paperColor;
-  const inkColor = state.lighting === 'warm' ? '#2B1F17' : '#181818';
-  const darkSkin = lum(skinColor) < 0.25;
-  const featureInk = darkSkin ? '#F3EAE0' : inkColor;
-
   const key = [
     state.nHair,
     state.nGlasses,
@@ -496,51 +492,19 @@ function getNotionInnerMarkup(backdrop) {
     state.nEyes,
     state.nBrows,
     state.nNose,
-    skinColor,
-    paperColor,
-    inkColor,
-    featureInk,
+    state.nSkin,
+    state.lighting,
+    backdrop.d,
   ].join('|');
 
   if (key === notionMarkupCacheKey && notionMarkupCacheInner) {
     return notionMarkupCacheInner;
   }
 
-  const layer = (comp, variantId, isInnerFace, isEyewear) => {
-    if (!variantId || variantId === 'none') return '';
-    const els = NOTION_PATHS[comp]?.[variantId];
-    if (!els) return '';
-    return els
-      .map((e) => {
-        let fill = 'none';
-        if (e[1] === 'p') fill = comp === 'head' ? skinColor : paperColor;
-        else if (e[1] === 'i') {
-          if (comp === 'beard') fill = darkSkin ? '#9E8C7C' : inkColor;
-          else if (isInnerFace) fill = featureInk;
-          else if (isEyewear && darkSkin && state.nGlasses !== 'variant01' && state.nGlasses !== 'variant09') {
-            fill = '#DED3C4';
-          } else {
-            fill = inkColor;
-          }
-        }
-        const rule = e[2] ? ' fill-rule="evenodd" clip-rule="evenodd"' : '';
-        return `<path d="${e[0]}" fill="${fill}"${rule}></path>`;
-      })
-      .join('');
-  };
-
   notionMarkupCacheKey = key;
   notionMarkupCacheInner =
-    `<g transform="translate(0 174.4) translate(872 872) scale(1.28) translate(-872 -872)">` +
-    `<g transform="translate(532 491)">${layer('head', 'variant01', false, false)}</g>` +
-    `<g transform="translate(151 1029)">${layer('clothes', state.nClothes, false, false)}</g>` +
-    `<g transform="translate(266 222)">${layer('hair', state.nHair, false, false)}</g>` +
-    `<g transform="translate(791 872)">${layer('mouth', state.nMouth, true, false)}</g>` +
-    `<g transform="translate(653 805)">${layer('beard', state.nBeard, true, false)}</g>` +
-    `<g transform="translate(901 669)">${layer('nose', state.nNose, true, false)}</g>` +
-    `<g transform="translate(805 733)">${layer('eyes', state.nEyes, true, false)}</g>` +
-    `<g transform="translate(610 681)">${layer('glasses', state.nGlasses, false, true)}</g>` +
-    `<g transform="translate(775 657)">${layer('eyebrows', state.nBrows, true, false)}</g>` +
+    `<g transform="${NOTION_PORTRAIT_TRANSFORM}">` +
+    renderNotionBody(state, backdrop, state.lighting) +
     `</g>`;
   return notionMarkupCacheInner;
 }
@@ -559,7 +523,7 @@ function buildNotionSvgMarkup(backdrop, size, isMain) {
   const a11y = isMain ? 'role="img" aria-label="Notion 手绘头像"' : 'aria-hidden="true"';
 
   return (
-    `<svg${cls} viewBox="0 0 1744 1744" width="${size}" height="${size}" ${a11y} style="position:relative;width:100%;height:100%;display:block;filter:${filter};">` +
+    `<svg${cls} viewBox="0 0 ${NOTION_VIEWBOX_SIZE} ${NOTION_VIEWBOX_SIZE}" width="${size}" height="${size}" ${a11y} style="position:relative;width:100%;height:100%;display:block;filter:${filter};">` +
     getNotionInnerMarkup(backdrop) +
     `</svg>`
   );
@@ -940,30 +904,6 @@ function render() {
       ])
     );
   } else {
-    const notionPartLayer = (comp, variantId, ink = '#181818', paper = '#FFFFFF') => {
-      if (!variantId || variantId === 'none') return '';
-      const els = NOTION_PATHS[comp]?.[variantId];
-      if (!els) return '';
-      return els
-        .map((e) => {
-          const fill = e[1] === 'p' ? paper : e[1] === 'i' ? ink : 'none';
-          const rule = e[2] ? ' fill-rule="evenodd" clip-rule="evenodd"' : '';
-          return `<path d="${e[0]}" fill="${fill}"${rule}></path>`;
-        })
-        .join('');
-    };
-
-    const PART_POS = {
-      head: [532, 491],
-      clothes: [151, 1029],
-      hair: [266, 222],
-      mouth: [791, 872],
-      beard: [653, 805],
-      nose: [901, 669],
-      eyes: [805, 733],
-      glasses: [610, 681],
-      eyebrows: [775, 657],
-    };
     const PART_VIEW = {
       hair: '300 200 1060 1060',
       eyes: '640 600 500 500',
@@ -981,10 +921,8 @@ function render() {
       clothes: ['head'],
     };
     const CTX_STATE = { eyebrows: 'nBrows', eyes: 'nEyes', nose: 'nNose', mouth: 'nMouth' };
-    const placed = (comp, variantId, ink, paper) => {
-      const [x, y] = PART_POS[comp];
-      return `<g transform="translate(${x} ${y})">${notionPartLayer(comp, variantId, ink, paper)}</g>`;
-    };
+    const placed = (comp, variantId, ink, paper) =>
+      renderNotionPartGroup(comp, variantId, { ink, paper });
 
     const buildPartPreviewSvg = (comp, variantId) => {
       if (variantId === 'none') {
