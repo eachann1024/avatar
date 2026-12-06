@@ -2,6 +2,12 @@ import { RASTER_CATALOG } from './catalog-data.js';
 
 export { RASTER_CATALOG };
 
+export const PUBLIC_STYLES = ['muse', 'notion'];
+export const DEFAULT_STYLE = 'muse';
+export const DEFAULT_LIGHTING = 'softbox';
+export const DEFAULT_FRAME = 'circle';
+export const DEFAULT_SIZE = 512;
+
 export const BACKDROPS = [
   { id: 'porcelain', label: '极简白棚', l: '#FFFFFF', d: '#ECEEF2', sw: '#F5F5F7', glow: 'rgba(24,24,24,0.12)' },
   { id: 'periwinkle', label: '浅鸢尾蓝', l: '#EEF2FF', d: '#D2DDFF', sw: '#DCE5FF', glow: 'rgba(79,91,255,0.22)' },
@@ -91,9 +97,30 @@ export const N_CLOTHES = [
   { id: 'variant25', slug: 'pocket-shirt', label: '工装衬衫' },
 ];
 
-export const N_EYES = ['variant05', 'variant04', 'variant03'];
+export const N_EYE_OPTIONS = [
+  { id: 'variant05', slug: 'v05', label: '明亮豆豆眼' },
+  { id: 'variant04', slug: 'v04', label: '灵动圆眼' },
+  { id: 'variant03', slug: 'v03', label: '弯弯笑眼' },
+];
+export const N_EYES = N_EYE_OPTIONS.map((x) => x.id);
 export const N_BROWS = ['variant09', 'variant01', 'variant05', 'variant07'];
 export const N_NOSES = ['variant06', 'variant03', 'variant12'];
+
+export const NOTION_DEFAULTS = {
+  hair: 'variant01',
+  eyes: 'variant05',
+  brows: 'variant09',
+  nose: 'variant06',
+  glasses: 'none',
+  beard: 'none',
+  mouth: 'variant22',
+  clothes: 'variant23',
+  skin: 'duotone',
+};
+
+export function toVariantSlug(id) {
+  return id.replace('variant', 'v');
+}
 
 export const N_SKINS = [
   { id: 'mst-1', hex: '#f6ede4', label: 'MST 1 象牙瓷' },
@@ -233,13 +260,13 @@ export function filterRasterPool(style, filters = {}) {
 
 export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top') {
   const get = (k) => (typeof params.get === 'function' ? params.get(k) : params[k]);
-  const rawStyle = String(get('style') || 'muse').trim().toLowerCase();
-  const style = rawStyle === 'studio' || rawStyle === 'notion' ? rawStyle : 'muse';
+  const rawStyle = String(get('style') || DEFAULT_STYLE).trim().toLowerCase();
+  const style = rawStyle === 'studio' || rawStyle === 'notion' ? rawStyle : DEFAULT_STYLE;
 
-  const rawLight = String(get('light') || 'softbox').trim().toLowerCase();
-  const lighting = LIGHTINGS.some((l) => l.id === rawLight) ? rawLight : 'softbox';
+  const rawLight = String(get('light') || DEFAULT_LIGHTING).trim().toLowerCase();
+  const lighting = LIGHTINGS.some((l) => l.id === rawLight) ? rawLight : DEFAULT_LIGHTING;
 
-  const rawFrame = String(get('frame') || 'circle').trim().toLowerCase();
+  const rawFrame = String(get('frame') || DEFAULT_FRAME).trim().toLowerCase();
   const frameId =
     rawFrame === 'circle'
       ? 'circle'
@@ -247,11 +274,11 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
       ? 'rounded'
       : rawFrame === 'squircle'
       ? 'squircle'
-      : 'circle';
-  const frame = FRAMES.find((f) => f.id === frameId) || FRAMES[0];
+      : DEFAULT_FRAME;
+  const frame = FRAMES.find((f) => f.id === frameId) || FRAMES.find((f) => f.id === DEFAULT_FRAME) || FRAMES[0];
 
-  const rawSize = Number(get('size') || 512);
-  const size = Number.isFinite(rawSize) ? Math.max(32, Math.min(512, Math.round(rawSize))) : 512;
+  const rawSize = Number(get('size') || DEFAULT_SIZE);
+  const size = Number.isFinite(rawSize) ? Math.max(32, Math.min(512, Math.round(rawSize))) : DEFAULT_SIZE;
 
   const seed = get('seed') ? String(get('seed')).trim() : '';
   const bgParam = get('bg') ? String(get('bg')).trim() : '';
@@ -271,37 +298,45 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
       if (hwPool.length) hairObj = rng ? pick(hwPool) : hwPool[0];
     }
     if (!hairObj) {
-      hairObj = rng && !hasExplicitTrait ? pick(N_HAIRS) : N_HAIRS.find((h) => h.id === 'variant01');
+      hairObj = rng && !hasExplicitTrait ? pick(N_HAIRS) : N_HAIRS.find((h) => h.id === NOTION_DEFAULTS.hair) || N_HAIRS[0];
     }
 
     const glassesObj =
       findBySlugOrId(N_GLASSES, get('glasses')) ||
-      (rng && !hasExplicitTrait ? (rng() < 0.35 ? pick(N_GLASSES.slice(1)) : N_GLASSES[0]) : N_GLASSES[0]);
+      (rng && !hasExplicitTrait
+        ? rng() < 0.35
+          ? pick(N_GLASSES.slice(1))
+          : N_GLASSES[0]
+        : N_GLASSES.find((g) => g.id === NOTION_DEFAULTS.glasses) || N_GLASSES[0]);
 
     const beardObj =
       findBySlugOrId(N_BEARDS, get('beard')) ||
-      (rng && !hasExplicitTrait ? (rng() < 0.22 ? pick(N_BEARDS.slice(1)) : N_BEARDS[0]) : N_BEARDS[0]);
+      (rng && !hasExplicitTrait
+        ? rng() < 0.22
+          ? pick(N_BEARDS.slice(1))
+          : N_BEARDS[0]
+        : N_BEARDS.find((b) => b.id === NOTION_DEFAULTS.beard) || N_BEARDS[0]);
 
     const mouthObj =
       findBySlugOrId(N_MOUTHS, get('mouth')) ||
-      (rng && !hasExplicitTrait ? pick(N_MOUTHS) : N_MOUTHS.find((m) => m.id === 'variant22') || N_MOUTHS[0]);
+      (rng && !hasExplicitTrait ? pick(N_MOUTHS) : N_MOUTHS.find((m) => m.id === NOTION_DEFAULTS.mouth) || N_MOUTHS[0]);
 
     const clothesObj =
       findBySlugOrId(N_CLOTHES, get('clothes')) ||
-      (rng && !hasExplicitTrait ? pick(N_CLOTHES) : N_CLOTHES.find((c) => c.id === 'variant23'));
+      (rng && !hasExplicitTrait ? pick(N_CLOTHES) : N_CLOTHES.find((c) => c.id === NOTION_DEFAULTS.clothes) || N_CLOTHES[0]);
 
-    const nEyes = normVariant(get('eyes'), N_EYES, rng && !hasExplicitTrait ? pick(N_EYES) : 'variant05');
-    const nBrows = normVariant(get('brows'), N_BROWS, rng && !hasExplicitTrait ? pick(N_BROWS) : 'variant09');
-    const nNose = normVariant(get('nose'), N_NOSES, rng && !hasExplicitTrait ? pick(N_NOSES) : 'variant06');
+    const nEyes = normVariant(get('eyes'), N_EYES, rng && !hasExplicitTrait ? pick(N_EYES) : NOTION_DEFAULTS.eyes);
+    const nBrows = normVariant(get('brows'), N_BROWS, rng && !hasExplicitTrait ? pick(N_BROWS) : NOTION_DEFAULTS.brows);
+    const nNose = normVariant(get('nose'), N_NOSES, rng && !hasExplicitTrait ? pick(N_NOSES) : NOTION_DEFAULTS.nose);
 
     const rawSkin = String(get('skin') || '').trim().toLowerCase();
     const validSkins = ['paper', 'duotone', ...N_SKINS.map((k) => k.id)];
-    const nSkin = validSkins.includes(rawSkin) ? rawSkin : 'duotone';
+    const nSkin = validSkins.includes(rawSkin) ? rawSkin : NOTION_DEFAULTS.skin;
 
     const backdrop = resolveBackdrop(bgParam, seed || null);
-    const eSlug = nEyes.replace('variant', 'v');
-    const brSlug = nBrows.replace('variant', 'v');
-    const noSlug = nNose.replace('variant', 'v');
+    const eSlug = toVariantSlug(nEyes);
+    const brSlug = toVariantSlug(nBrows);
+    const noSlug = toVariantSlug(nNose);
 
     const qs = new URLSearchParams({
       style: 'notion',
@@ -318,7 +353,7 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
       bg: backdrop.id,
       frame: frame.id,
     });
-    if (size !== 512) qs.set('size', String(size));
+    if (size !== DEFAULT_SIZE) qs.set('size', String(size));
 
     return {
       style,
@@ -373,7 +408,7 @@ export function resolveAvatarRequest(params, origin = 'https://avatar.cooool.top
     bg: backdrop.id,
     frame: frame.id,
   });
-  if (size !== 512) qs.set('size', String(size));
+  if (size !== DEFAULT_SIZE) qs.set('size', String(size));
 
   return {
     style,
@@ -418,9 +453,9 @@ export function getPublicCatalogSummary() {
       beards: N_BEARDS,
       mouths: N_MOUTHS,
       clothes: N_CLOTHES,
-      eyes: N_EYES.map((id) => ({ id, slug: id.replace('variant', 'v') })),
-      brows: N_BROWS.map((id) => ({ id, slug: id.replace('variant', 'v') })),
-      noses: N_NOSES.map((id) => ({ id, slug: id.replace('variant', 'v') })),
+      eyes: N_EYES.map((id) => ({ id, slug: toVariantSlug(id) })),
+      brows: N_BROWS.map((id) => ({ id, slug: toVariantSlug(id) })),
+      noses: N_NOSES.map((id) => ({ id, slug: toVariantSlug(id) })),
       skins: [
         { id: 'paper', label: '纯白纸面' },
         { id: 'duotone', label: '22% 轻双色' },
