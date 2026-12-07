@@ -1,11 +1,16 @@
 import {
   BACKDROPS,
+  DEFAULT_FRAME,
+  DEFAULT_LIGHTING,
+  DEFAULT_STYLE,
   FRAMES,
   LIGHTINGS,
+  NOTION_DEFAULTS,
   N_BEARDS,
   N_BROWS,
   N_CLOTHES,
   N_EYES,
+  N_EYE_OPTIONS,
   N_GLASSES,
   N_HAIRS,
   N_MOUTHS,
@@ -14,6 +19,7 @@ import {
   RASTER_CATALOG,
   lum,
   mixHex,
+  resolveAvatarRequest,
 } from '../catalog.js';
 import { NOTION_PATHS } from '../notion-paths.js';
 
@@ -50,22 +56,22 @@ const ORIGIN = window.location.origin.includes('127.0.0.1') || window.location.o
   : 'https://avatar.cooool.top';
 
 const state = {
-  style: 'muse',
+  style: DEFAULT_STYLE,
   subject: 'muse-snow-owl',
   filter: 'all',
   page: 0,
-  lighting: 'softbox',
+  lighting: DEFAULT_LIGHTING,
   bg: 'porcelain',
-  frame: 'circle',
-  nHair: 'variant01',
-  nGlasses: 'none',
-  nBeard: 'none',
-  nMouth: 'variant22',
-  nClothes: 'variant23',
-  nEyes: 'variant05',
-  nBrows: 'variant09',
-  nNose: 'variant06',
-  nSkin: 'duotone',
+  frame: DEFAULT_FRAME,
+  nHair: NOTION_DEFAULTS.hair,
+  nGlasses: NOTION_DEFAULTS.glasses,
+  nBeard: NOTION_DEFAULTS.beard,
+  nMouth: NOTION_DEFAULTS.mouth,
+  nClothes: NOTION_DEFAULTS.clothes,
+  nEyes: NOTION_DEFAULTS.eyes,
+  nBrows: NOTION_DEFAULTS.brows,
+  nNose: NOTION_DEFAULTS.nose,
+  nSkin: NOTION_DEFAULTS.skin,
   copyStatus: 'idle',
 };
 
@@ -649,17 +655,35 @@ function updatePreloadTargets(view) {
 
 function getCurrentUrl(activeItem) {
   if (state.style === 'notion') {
-    const hSlug = (N_HAIRS.find((x) => x.id === state.nHair) || N_HAIRS[0]).slug;
-    const gSlug = (N_GLASSES.find((x) => x.id === state.nGlasses) || N_GLASSES[0]).slug;
-    const bSlug = (N_BEARDS.find((x) => x.id === state.nBeard) || N_BEARDS[0]).slug;
-    const mSlug = (N_MOUTHS.find((x) => x.id === state.nMouth) || N_MOUTHS[0]).slug;
-    const cSlug = (N_CLOTHES.find((x) => x.id === state.nClothes) || N_CLOTHES[0]).slug;
-    const eSlug = state.nEyes.replace('variant', 'v');
-    const brSlug = state.nBrows.replace('variant', 'v');
-    const noSlug = state.nNose.replace('variant', 'v');
-    return `${ORIGIN}/v1/a.svg?style=notion&hair=${hSlug}&eyes=${eSlug}&brows=${brSlug}&nose=${noSlug}&glasses=${gSlug}&beard=${bSlug}&mouth=${mSlug}&clothes=${cSlug}&skin=${state.nSkin}&light=${state.lighting}&bg=${state.bg}&frame=${state.frame}`;
+    return resolveAvatarRequest(
+      {
+        style: 'notion',
+        hair: state.nHair,
+        eyes: state.nEyes,
+        brows: state.nBrows,
+        nose: state.nNose,
+        glasses: state.nGlasses,
+        beard: state.nBeard,
+        mouth: state.nMouth,
+        clothes: state.nClothes,
+        skin: state.nSkin,
+        light: state.lighting,
+        bg: state.bg,
+        frame: state.frame,
+      },
+      ORIGIN
+    ).canonicalUrl;
   }
-  return `${ORIGIN}/v1/a.png?style=${state.style}&seed=${activeItem.id}&light=${state.lighting}&bg=${state.bg}&frame=${state.frame}`;
+  return resolveAvatarRequest(
+    {
+      style: state.style,
+      seed: activeItem.id,
+      light: state.lighting,
+      bg: state.bg,
+      frame: state.frame,
+    },
+    ORIGIN
+  ).canonicalUrl;
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -683,7 +707,7 @@ function render() {
   const isMuse = state.style === 'muse';
   const isNotion = state.style === 'notion';
   const activeBackdrop = BACKDROPS.find((b) => b.id === state.bg) || BACKDROPS[1];
-  const activeFrame = FRAMES.find((f) => f.id === state.frame) || FRAMES[0];
+  const activeFrame = FRAMES.find((f) => f.id === state.frame) || FRAMES.find((f) => f.id === DEFAULT_FRAME) || FRAMES[0];
   const stageBg = makeStageBg(activeBackdrop, state.lighting);
   const rimOverlay = makeRimOverlay(state.lighting);
   const stageShadow = `inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(24,24,24,0.06), 0 28px 64px -22px ${activeBackdrop.glow}, 0 8px 20px -12px rgba(24,24,24,0.10)`;
@@ -1030,13 +1054,8 @@ function render() {
       );
     };
 
-    const eyeItems = [
-      { id: 'variant05', label: '明亮豆豆眼' },
-      { id: 'variant04', label: '灵动圆眼' },
-      { id: 'variant03', label: '弯弯笑眼' },
-    ];
     addNotionVisualRow('发型', 'hair', N_HAIRS, 'nHair', true);
-    addNotionVisualRow('眼睛', 'eyes', eyeItems, 'nEyes', false);
+    addNotionVisualRow('眼睛', 'eyes', N_EYE_OPTIONS, 'nEyes', false);
     addNotionVisualRow('眼镜', 'glasses', N_GLASSES, 'nGlasses', false);
     addNotionVisualRow('胡须', 'beard', N_BEARDS, 'nBeard', false);
     addNotionVisualRow('表情', 'mouth', N_MOUTHS, 'nMouth', false);

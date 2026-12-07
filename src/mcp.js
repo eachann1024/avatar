@@ -1,7 +1,12 @@
 import {
   BACKDROPS,
+  DEFAULT_FRAME,
+  DEFAULT_LIGHTING,
+  DEFAULT_SIZE,
+  DEFAULT_STYLE,
   FRAMES,
   LIGHTINGS,
+  NOTION_DEFAULTS,
   N_BEARDS,
   N_BROWS,
   N_CLOTHES,
@@ -11,11 +16,13 @@ import {
   N_MOUTHS,
   N_NOSES,
   N_SKINS,
+  PUBLIC_STYLES,
   RASTER_CATALOG,
   filterRasterPool,
   fnv1a,
   mulberry32,
   resolveAvatarRequest,
+  toVariantSlug,
 } from './catalog.js';
 
 const SERVER_INFO = {
@@ -23,15 +30,22 @@ const SERVER_INFO = {
   version: '1.0.0',
 };
 
+const LIGHTING_IDS = LIGHTINGS.map((x) => x.id);
+const BACKDROP_IDS = BACKDROPS.map((x) => x.id);
+const FRAME_IDS = FRAMES.map((x) => x.id);
+const EYE_SLUGS = N_EYES.map(toVariantSlug);
+const BROW_SLUGS = N_BROWS.map(toVariantSlug);
+const NOSE_SLUGS = N_NOSES.map(toVariantSlug);
+
 const TOOLS = [
   {
     name: 'list_avatar_catalog',
     description:
-      'Browse available styles (muse, notion), filter raster portraits by kind/glasses/headwear/beard/skin, and inspect all backdrops, studio lightings, frames, and Notion trait slugs.',
+      `Browse available styles (${PUBLIC_STYLES.join(', ')}), filter raster portraits by kind/glasses/headwear/beard/skin, and inspect all backdrops, studio lightings, frames, and Notion trait slugs.`,
     inputSchema: {
       type: 'object',
       properties: {
-        style: { type: 'string', enum: ['muse', 'notion'], description: 'Target style to inspect.' },
+        style: { type: 'string', enum: [...PUBLIC_STYLES], description: 'Target style to inspect.' },
         kind: { type: 'string', enum: ['all', 'human', 'pet'], description: 'Filter muse portraits by human or pet.' },
         glasses: { type: 'string', enum: ['all', 'none', 'glasses', 'sunglasses'] },
         headwear: { type: 'string', description: 'Filter headwear: all, any, none, cap, beanie, beret, headband, headscarf, turban.' },
@@ -48,22 +62,22 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
+        style: { type: 'string', enum: [...PUBLIC_STYLES], default: DEFAULT_STYLE },
         seed: { type: 'string', description: 'Exact catalog portrait ID (e.g. cat-blue-eyes, m-h-001) or any deterministic seed string.' },
-        light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
-        bg: { type: 'string', description: 'Named studio backdrop (porcelain, periwinkle, peach, butter, mint, sky, lavender, blush, coral, sage), transparent, or 6-digit hex.' },
-        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'circle' },
-        size: { type: 'integer', minimum: 32, maximum: 512, default: 512 },
+        light: { type: 'string', enum: LIGHTING_IDS, default: DEFAULT_LIGHTING },
+        bg: { type: 'string', description: `Named studio backdrop (${BACKDROP_IDS.join(', ')}), transparent, or 6-digit hex.` },
+        frame: { type: 'string', enum: FRAME_IDS, default: DEFAULT_FRAME },
+        size: { type: 'integer', minimum: 32, maximum: 512, default: DEFAULT_SIZE },
         format: { type: 'string', enum: ['auto', 'png', 'svg'], default: 'auto' },
         hair: { type: 'string', description: 'Notion hair/headwear slug (e.g. short-quiff, medium-bob, cap, turban, headscarf-classic).' },
-        eyes: { type: 'string', description: 'Notion eyes slug: v03, v04, v05.' },
-        brows: { type: 'string', description: 'Notion eyebrows slug: v01, v05, v07, v09.' },
-        nose: { type: 'string', description: 'Notion nose slug: v03, v06, v12.' },
-        glasses: { type: 'string', description: 'Notion glasses slug or raster filter (none, round, square, sunglasses-classic, sunglasses-round).' },
-        beard: { type: 'string', description: 'Notion beard slug (none, stubble, mustache, goatee, short-beard, full-beard).' },
-        mouth: { type: 'string', description: 'Notion mouth slug (smile-gentle, smile-bright, smile-grin, smirk, calm).' },
-        clothes: { type: 'string', description: 'Notion clothes slug (sweater, jacket, varsity, rock-jacket, tie-shirt, collar, hoodie, pocket-shirt).' },
-        skin: { type: 'string', description: 'Notion skin mode: paper, duotone, or mst-1..mst-10.' },
+        eyes: { type: 'string', description: `Notion eyes slug: ${EYE_SLUGS.join(', ')}.` },
+        brows: { type: 'string', description: `Notion eyebrows slug: ${BROW_SLUGS.join(', ')}.` },
+        nose: { type: 'string', description: `Notion nose slug: ${NOSE_SLUGS.join(', ')}.` },
+        glasses: { type: 'string', description: `Notion glasses slug or raster filter (${N_GLASSES.map((x) => x.slug).join(', ')}).` },
+        beard: { type: 'string', description: `Notion beard slug (${N_BEARDS.map((x) => x.slug).join(', ')}).` },
+        mouth: { type: 'string', description: `Notion mouth slug (${N_MOUTHS.map((x) => x.slug).join(', ')}).` },
+        clothes: { type: 'string', description: `Notion clothes slug (${N_CLOTHES.map((x) => x.slug).join(', ')}).` },
+        skin: { type: 'string', description: `Notion skin mode: paper, duotone, or ${N_SKINS[0].id}..${N_SKINS[N_SKINS.length - 1].id}.` },
         kind: { type: 'string', enum: ['human', 'pet'], description: 'Optional filter for muse when picking from a free-form seed.' },
         headwear: { type: 'string', description: 'Optional headwear filter when picking from a free-form seed.' },
       },
@@ -78,15 +92,15 @@ const TOOLS = [
       required: ['seed'],
       properties: {
         seed: { type: 'string', description: 'Name, role, handle, or unique identifier.' },
-        style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
+        style: { type: 'string', enum: [...PUBLIC_STYLES], default: DEFAULT_STYLE },
         kind: { type: 'string', enum: ['human', 'pet'] },
         glasses: { type: 'string', enum: ['none', 'glasses', 'sunglasses'] },
         headwear: { type: 'string' },
         beard: { type: 'string', enum: ['none', 'beard'] },
-        light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
+        light: { type: 'string', enum: LIGHTING_IDS, default: DEFAULT_LIGHTING },
         bg: { type: 'string' },
-        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'circle' },
-        size: { type: 'integer', minimum: 32, maximum: 512, default: 512 },
+        frame: { type: 'string', enum: FRAME_IDS, default: DEFAULT_FRAME },
+        size: { type: 'integer', minimum: 32, maximum: 512, default: DEFAULT_SIZE },
       },
     },
   },
@@ -105,11 +119,11 @@ const TOOLS = [
           items: { type: 'string' },
           description: 'List of member names or roles (e.g. ["Researcher", "Designer", "Engineer"]).',
         },
-        style: { type: 'string', enum: ['muse', 'notion'], default: 'muse' },
-        light: { type: 'string', enum: ['softbox', 'rim', 'warm', 'porcelain'], default: 'softbox' },
-        frame: { type: 'string', enum: ['circle', 'squircle', 'rounded'], default: 'circle' },
+        style: { type: 'string', enum: [...PUBLIC_STYLES], default: DEFAULT_STYLE },
+        light: { type: 'string', enum: LIGHTING_IDS, default: DEFAULT_LIGHTING },
+        frame: { type: 'string', enum: FRAME_IDS, default: DEFAULT_FRAME },
         kind: { type: 'string', enum: ['all', 'human', 'pet'], default: 'all' },
-        size: { type: 'integer', minimum: 32, maximum: 512, default: 512 },
+        size: { type: 'integer', minimum: 32, maximum: 512, default: DEFAULT_SIZE },
       },
     },
   },
@@ -117,7 +131,7 @@ const TOOLS = [
 
 function executeTool(name, args = {}, origin) {
   if (name === 'list_avatar_catalog') {
-    const style = args.style || 'muse';
+    const style = args.style || DEFAULT_STYLE;
     if (style === 'notion') {
       return {
         style: 'notion',
@@ -127,13 +141,13 @@ function executeTool(name, args = {}, origin) {
         beards: N_BEARDS.map((x) => ({ slug: x.slug, label: x.label })),
         mouths: N_MOUTHS.map((x) => ({ slug: x.slug, label: x.label })),
         clothes: N_CLOTHES.map((x) => ({ slug: x.slug, label: x.label })),
-        eyes: N_EYES.map((id) => id.replace('variant', 'v')),
-        brows: N_BROWS.map((id) => id.replace('variant', 'v')),
-        noses: N_NOSES.map((id) => id.replace('variant', 'v')),
+        eyes: EYE_SLUGS,
+        brows: BROW_SLUGS,
+        noses: NOSE_SLUGS,
         skins: ['paper', 'duotone', ...N_SKINS.map((k) => k.id)],
-        lightings: LIGHTINGS.map((x) => x.id),
-        backdrops: BACKDROPS.map((x) => x.id),
-        frames: FRAMES.map((x) => x.id),
+        lightings: LIGHTING_IDS,
+        backdrops: BACKDROP_IDS,
+        frames: FRAME_IDS,
       };
     }
     const pool = filterRasterPool(style, args);
@@ -143,9 +157,9 @@ function executeTool(name, args = {}, origin) {
       format: 'png',
       totalMatched: pool.length,
       totalInStyle: (style === 'studio' ? RASTER_CATALOG.studio : RASTER_CATALOG.muse).length,
-      lightings: LIGHTINGS.map((x) => x.id),
-      backdrops: BACKDROPS.map((x) => x.id),
-      frames: FRAMES.map((x) => x.id),
+      lightings: LIGHTING_IDS,
+      backdrops: BACKDROP_IDS,
+      frames: FRAME_IDS,
       items: pool.slice(0, limit).map(({ id, name: label, kind, headwear, glasses, beard, skin, bg }) => ({
         id,
         label,
@@ -181,10 +195,10 @@ function executeTool(name, args = {}, origin) {
 
   if (name === 'generate_team_avatars') {
     const members = Array.isArray(args.members) ? args.members.slice(0, 24) : [];
-    const style = args.style === 'studio' || args.style === 'notion' ? args.style : 'muse';
-    const light = args.light || 'softbox';
-    const frame = args.frame || 'circle';
-    const size = args.size || 512;
+    const style = args.style === 'studio' || args.style === 'notion' ? args.style : DEFAULT_STYLE;
+    const light = args.light || DEFAULT_LIGHTING;
+    const frame = args.frame || DEFAULT_FRAME;
+    const size = args.size || DEFAULT_SIZE;
     const bgPool = BACKDROPS.slice(1);
     const usedIds = new Set();
 
@@ -204,14 +218,14 @@ function executeTool(name, args = {}, origin) {
             style: 'notion',
             seed: mStr,
             hair: hair.slug,
-            eyes: N_EYES[Math.floor(rng() * N_EYES.length)].replace('variant', 'v'),
-            brows: N_BROWS[Math.floor(rng() * N_BROWS.length)].replace('variant', 'v'),
-            nose: N_NOSES[Math.floor(rng() * N_NOSES.length)].replace('variant', 'v'),
+            eyes: EYE_SLUGS[Math.floor(rng() * EYE_SLUGS.length)],
+            brows: BROW_SLUGS[Math.floor(rng() * BROW_SLUGS.length)],
+            nose: NOSE_SLUGS[Math.floor(rng() * NOSE_SLUGS.length)],
             glasses: rng() < 0.35 ? N_GLASSES[1 + Math.floor(rng() * (N_GLASSES.length - 1))].slug : 'none',
             beard: rng() < 0.2 ? N_BEARDS[1 + Math.floor(rng() * (N_BEARDS.length - 1))].slug : 'none',
             mouth: N_MOUTHS[Math.floor(rng() * N_MOUTHS.length)].slug,
             clothes: N_CLOTHES[Math.floor(rng() * N_CLOTHES.length)].slug,
-            skin: 'duotone',
+            skin: NOTION_DEFAULTS.skin,
             light,
             bg,
             frame,
